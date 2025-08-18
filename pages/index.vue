@@ -16,186 +16,208 @@
       </div>   
     </div>    
 
-    <!-- Right Sidebar with Expandable Cards -->
+    <!-- API Examples Panel - Right Sidebar -->
     <div style="position: fixed; top: 20px; right: 20px; bottom: 20px; width: 380px; z-index: 100;">
-      <div style="height: 100%; overflow-y: auto; overflow-x: hidden; padding: 4px;">
+      <v-card 
+        elevation="4" 
+        style="height: 100%; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); display: flex; flex-direction: column;"
+      >
+        <!-- Header -->
+        <v-card-title class="py-3">
+          <v-icon class="mr-2">mdi-api</v-icon>
+          <span class="text-h6">API Examples</span>
+          <v-spacer></v-spacer>
+        </v-card-title>
         
-        <!-- Xeto JSON Card -->
-        <v-card 
-          elevation="4" 
-          class="mb-4"
-          style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);"
-        >
-          <v-card-subtitle 
-            class="d-flex align-center cursor-pointer py-3" 
-            @click="expandedSections.xetoJson = !expandedSections.xetoJson"
+        <v-divider></v-divider>
+        
+        <!-- Content -->
+        <div style="flex: 1; overflow-y: auto; padding: 16px;">
+          <!-- Xeto JSON Card -->
+          <v-card 
+            elevation="4" 
+            class="mb-4"
+            style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);"
           >
-            <v-icon small class="mr-2" color="primary">mdi-code-json</v-icon>
-            <span class="font-weight-medium">Xeto JSON</span>
-            <v-spacer></v-spacer>
-            <v-btn 
-              x-small
-              outlined 
-              color="primary"
-              :disabled="mockXetoIndexSelected == null" 
-              @click.stop="loadAppliedXeto"
-              class="mr-2"
+            <v-card-subtitle 
+              class="d-flex align-center cursor-pointer py-3" 
+              @click="expandedSections.xetoJson = !expandedSections.xetoJson"
             >
-              Apply & Load
-            </v-btn>
-            <v-icon :class="{ 'rotate-180': expandedSections.xetoJson }">
-              mdi-chevron-down
-            </v-icon>
-          </v-card-subtitle>
-          <v-expand-transition>
-            <v-card-text v-show="expandedSections.xetoJson" class="pt-0">
-              <div class="card-description text-caption text--secondary mb-3">
-                Edit and apply Xeto JSON configuration for the 3D scene
-              </div>
-              <!-- Xeto JSON Editor -->
-              <textarea 
-                class="jsonDisplay" 
-                style="width: 100%; height: 400px; border: 1px solid #ccc; overflow-y: auto; overflow-x: hidden; font-size: 11px;" 
-                v-model="xetoJsonData"
-              >
-              </textarea>
-            </v-card-text>
-          </v-expand-transition>
-        </v-card>
+              <v-icon small class="mr-2" color="primary">mdi-code-json</v-icon>
+              <span class="font-weight-medium">Xeto JSON</span>
+              <v-spacer></v-spacer>
+              <v-icon :class="{ 'rotate-180': expandedSections.xetoJson }">
+                mdi-chevron-down
+              </v-icon>
+            </v-card-subtitle>
+            <v-expand-transition>
+              <v-card-text v-show="expandedSections.xetoJson" class="pt-0">
+                <div class="card-description text-caption text--secondary mb-3">
+                  Edit and apply Xeto JSON configuration for the 3D scene
+                </div>
+                <!-- Xeto JSON Editor -->
+                <textarea 
+                  class="jsonDisplay" 
+                  style="width: 100%; height: 530px; border: 1px solid #ccc; overflow-y: auto; overflow-x: hidden; font-size: 11px;" 
+                  v-model="xetoJsonData"
+                >
+                </textarea>
 
-        <!-- Component Effects Card -->
-        <v-card 
-          elevation="4" 
-          class="mb-4"
-          style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);"
-        >
-          <v-card-subtitle 
-            class="d-flex align-center cursor-pointer py-3" 
-            @click="expandedSections.componentEffects = !expandedSections.componentEffects"
+                <v-btn 
+                  color="info"
+                  @click.stop="loadAppliedXeto"
+                  block
+                  elevation="2"
+                  class="mt-2"
+                >
+                  <v-icon small class="mr-1">mdi-code-json</v-icon>
+                  Apply and Load
+                </v-btn>
+
+              </v-card-text>
+            </v-expand-transition>
+          </v-card>
+
+          <!-- Component Effects Card -->
+          <v-card 
+            elevation="4" 
+            class="mb-4"
+            style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);"
           >
-            <v-icon small class="mr-2" color="success">mdi-creation-outline</v-icon>
-            <span class="font-weight-medium">Component Effects</span>
-            <v-spacer></v-spacer>
-            <v-icon :class="{ 'rotate-180': expandedSections.componentEffects }">
-              mdi-chevron-down
-            </v-icon>
-          </v-card-subtitle>
-          <v-expand-transition>
-            <v-card-text v-show="expandedSections.componentEffects" class="pt-0">
-              <div class="card-description text-caption text--secondary mb-3">
-                Apply visual effects like glow to selected components
-              </div>
-              
-              <v-select
-                v-model="selectedComponents"
-                :items="loadedComponents"
-                label="Select Components"
-                multiple
-                outlined
-                hide-details
-                @change="detectGlowStatus"
-                dense
-                class="mb-3"
-                style="width:200px"
-              >
-                <template v-slot:selection="{ item, index }">
-                  <v-chip small v-if="index === 0">
-                    <span>{{ item }}</span>
-                  </v-chip>
-                  <span
-                    v-if="index === 1"
-                    class="grey--text text-caption"
-                  >
-                    (+{{ selectedComponents.length - 1 }} others)
-                  </span>
-                </template>
-              </v-select>
+            <v-card-subtitle 
+              class="d-flex align-center cursor-pointer py-3" 
+              @click="expandedSections.componentEffects = !expandedSections.componentEffects"
+            >
+              <v-icon small class="mr-2" color="success">mdi-creation-outline</v-icon>
+              <span class="font-weight-medium">Component Effects</span>
+              <v-spacer></v-spacer>
+              <v-icon :class="{ 'rotate-180': expandedSections.componentEffects }">
+                mdi-chevron-down
+              </v-icon>
+            </v-card-subtitle>
+            <v-expand-transition>
+              <v-card-text v-show="expandedSections.componentEffects" class="pt-0">
+                <div class="card-description text-caption text--secondary mb-3">
+                  Apply visual effects like glow to selected components
+                </div>
 
-              <div class="d-flex align-center">
-                <span class="mr-3">Glow State</span>
-                <v-checkbox
-                  :value="isGlow"
-                  :indeterminate="isGlowIndeterminate"
-                  @change="changeGlowStatus"
-                  dense
+                <v-row no-gutters align="center">
+                  <v-col cols="8">
+                    <v-select
+                      v-model="selectedComponents"
+                      :items="loadedComponents"
+                      label="Select Components"
+                      multiple
+                      outlined
+                      hide-details
+                      @change="detectGlowStatus"
+                      dense
+                      class="mb-0"
+                    >
+                      <template v-slot:selection="{ item, index }">
+                        <v-chip small v-if="index === 0">
+                          <span>{{ item }}</span>
+                        </v-chip>
+                        <span
+                          v-if="index === 1"
+                          class="grey--text text-caption"
+                        >
+                          (+{{ selectedComponents.length - 1 }} others)
+                        </span>
+                      </template>
+                    </v-select>
+                  </v-col>
+                </v-row>
+
+                <v-btn 
+                  color="success"
+                  @click="changeGlowStatus"
+                  block
+                  :disabled="!selectedComponent"
+                  elevation="2"
+                  class="mt-6"
+                >
+                  <v-icon small class="mr-1">mdi-swap-horizontal</v-icon>
+                  Toggle Glow
+                </v-btn>
+                
+              </v-card-text>
+            </v-expand-transition>
+          </v-card>
+
+          <!-- Shift Component Card -->
+          <v-card 
+            elevation="4" 
+            class="mb-4"
+            style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);"
+          >
+            <v-card-subtitle 
+              class="d-flex align-center cursor-pointer py-3" 
+              @click="expandedSections.shiftComponent = !expandedSections.shiftComponent"
+            >
+              <v-icon small class="mr-2" color="info">mdi-swap-horizontal</v-icon>
+              <span class="font-weight-medium">Shift Component</span>
+              <v-spacer></v-spacer>
+              <v-icon :class="{ 'rotate-180': expandedSections.shiftComponent }">
+                mdi-chevron-down
+              </v-icon>
+            </v-card-subtitle>
+            <v-expand-transition>
+              <v-card-text v-show="expandedSections.shiftComponent" class="pt-0">
+                <div class="card-description text-caption text--secondary mb-3">
+                  Move components within the AHU assembly sequence
+                </div>
+                
+                <v-select
+                  v-model="selectedComponent"
+                  :items="loadedComponents"
+                  label="Select Component"
+                  outlined
                   hide-details
-                />
-              </div>
-            </v-card-text>
-          </v-expand-transition>
-        </v-card>
+                  dense
+                  class="mb-3"
+                >
+                </v-select>
+                
+                <v-row no-gutters class="mt-6 mb-4">
+                  <v-col cols="6" class="pr-2">
+                    <v-text-field
+                      v-model="shiftOffset"
+                      label="Offset"
+                      type="number"
+                      outlined
+                      dense
+                      hide-details
+                    ></v-text-field>
+                  </v-col>
+                  <v-col cols="6" class="pl-2 d-flex align-center">
+                    <v-checkbox
+                      v-model="shiftWrap"
+                      label="Wrap"
+                      dense
+                      hide-details
+                    ></v-checkbox>
+                  </v-col>
+                </v-row>
+                
+                <v-btn 
+                  color="info" 
+                  @click="shiftComponent"
+                  block
+                  :disabled="!selectedComponent"
+                  elevation="2"
+                >
+                  <v-icon small class="mr-1">mdi-swap-horizontal</v-icon>
+                  Shift Component
+                </v-btn>
+              </v-card-text>
+            </v-expand-transition>
+          </v-card>
+        </div>
+      </v-card>
+    </div>
 
-        <!-- Shift Component Card -->
-        <v-card 
-          elevation="4" 
-          class="mb-4"
-          style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);"
-        >
-          <v-card-subtitle 
-            class="d-flex align-center cursor-pointer py-3" 
-            @click="expandedSections.shiftComponent = !expandedSections.shiftComponent"
-          >
-            <v-icon small class="mr-2" color="info">mdi-swap-horizontal</v-icon>
-            <span class="font-weight-medium">Shift Component</span>
-            <v-spacer></v-spacer>
-            <v-icon :class="{ 'rotate-180': expandedSections.shiftComponent }">
-              mdi-chevron-down
-            </v-icon>
-          </v-card-subtitle>
-          <v-expand-transition>
-            <v-card-text v-show="expandedSections.shiftComponent" class="pt-0">
-              <div class="card-description text-caption text--secondary mb-3">
-                Move components within the AHU assembly sequence
-              </div>
-              
-              <v-select
-                v-model="selectedComponent"
-                :items="loadedComponents"
-                label="Select Component"
-                outlined
-                hide-details
-                dense
-                class="mb-3"
-              >
-              </v-select>
-              
-              <v-row no-gutters class="mb-3">
-                <v-col cols="6" class="pr-2">
-                  <v-text-field
-                    v-model="shiftOffset"
-                    label="Offset"
-                    type="number"
-                    outlined
-                    dense
-                    hide-details
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="6" class="pl-2 d-flex align-center">
-                  <v-checkbox
-                    v-model="shiftWrap"
-                    label="Wrap"
-                    dense
-                    hide-details
-                  ></v-checkbox>
-                </v-col>
-              </v-row>
-              
-              <v-btn 
-                color="info" 
-                @click="shiftComponent"
-                block
-                :disabled="!selectedComponent"
-                elevation="2"
-              >
-                <v-icon small class="mr-1">mdi-swap-horizontal</v-icon>
-                Shift Component
-              </v-btn>
-            </v-card-text>
-          </v-expand-transition>
-        </v-card>
-
-      </div>
-    </div>  </v-app>
+  </v-app>
   </template>
   
   <script>
