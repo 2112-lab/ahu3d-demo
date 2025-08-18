@@ -24,17 +24,15 @@
     </v-app-bar>
     
     <!-- Main content area - flexible layout with primary viewport and right sidebar -->    
-    <v-card elevation="4"  style="position: fixed; top: 84px; left: 20px; bottom: 20px; width: calc(100% - 430px); z-index: 100;">      
-      <div 
-        id="scene-container" 
-        ref="sceneContainer"
-        style="height:calc(100% - 64px); border:1px solid #0000"
-      >
+    <v-card elevation="4" style="position: fixed; top: 84px; left: 20px; bottom: 20px; width: calc(100% - 430px); z-index: 100;">      
+
         <!-- Primary 3D viewport -->
-        <div id="primaryViewport" style="width: 100%; height: 100%; border:1px solid #0000">
+        <div 
+          id="primaryViewport" 
+          style="width: 100%; height:100%; background: linear-gradient(to bottom, #a3b6d8, #ffffff)"
+        >
           <!-- Content for the scene container - Ahu3D will attach here -->
-        </div>
-      </div>   
+        </div> 
     </v-card>    
 
     <!-- API Examples Panel - Right Sidebar -->
