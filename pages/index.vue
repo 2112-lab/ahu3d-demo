@@ -1,23 +1,44 @@
 <template>  
   <!-- Main application container with light background -->
-  <v-app id="appContainer" style="background-color:#f5f5f5;">     
+  <v-app id="appContainer" style="background-color:#f5f5f5;">
+    
+    <!-- Top navigation bar -->
+    <v-app-bar 
+      color="#fff"
+      style="
+        font-family:'Amazon Ember', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif; 
+        position:relative; 
+        z-index:1; 
+        height: 64px !important; 
+        min-height: 64px !important; 
+        max-height: 64px !important;
+      "
+    >
+      <!-- App title with link to home -->
+      <v-toolbar-title style="width:230px; border:0px solid green">
+        <router-link to="/" style="text-decoration: none; color: inherit;">
+          <span class="rubik-mono-one-regular">Ahu3D Demo</span>
+        </router-link>
+      </v-toolbar-title>
+
+    </v-app-bar>
     
     <!-- Main content area - flexible layout with primary viewport and right sidebar -->    
-    <div style="display: flex; height: calc(100vh); width: 100%; overflow: hidden;">      
+    <v-card elevation="4"  style="position: fixed; top: 84px; left: 20px; bottom: 20px; width: calc(100% - 440px); z-index: 100;">      
       <div 
         id="scene-container" 
         ref="sceneContainer"
-        style="position:absolute; top:20px; left:20px; right:420px; bottom:20px; box-shadow: 0 2px 4px -1px rgba(0,0,0,.2), 0 4px 5px 0 rgba(0,0,0,.14), 0 1px 10px 0 rgba(0,0,0,.12)"
+        style="height:calc(100% - 64px); border:1px solid #0000"
       >
-        <!-- Primary 3D viewport - shown when secondaryViewportMode is 0 -->
-        <div v-show="secondaryViewportMode == 0" id="primaryViewport" style="width: 100%; height: 100%;">
+        <!-- Primary 3D viewport -->
+        <div id="primaryViewport" style="width: 100%; height: 100%; border:1px solid #0000">
           <!-- Content for the scene container - Ahu3D will attach here -->
         </div>
       </div>   
-    </div>    
+    </v-card>    
 
     <!-- API Examples Panel - Right Sidebar -->
-    <div style="position: fixed; top: 20px; right: 20px; bottom: 20px; width: 380px; z-index: 100;">
+    <div style="position: fixed; top: 84px; right: 10px; bottom: 20px; width: 380px; z-index: 100;">
       <v-card 
         elevation="4" 
         style="height: 100%; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); display: flex; flex-direction: column;"
@@ -58,7 +79,7 @@
                 <!-- Xeto JSON Editor -->
                 <textarea 
                   class="jsonDisplay" 
-                  style="width: 100%; height: 530px; border: 1px solid #ccc; overflow-y: auto; overflow-x: hidden; font-size: 11px;" 
+                  style="width: 100%; height: 470px; border: 1px solid #ccc; overflow-y: auto; overflow-x: hidden; font-size: 11px;" 
                   v-model="xetoJsonData"
                 >
                 </textarea>
@@ -137,7 +158,7 @@
                   elevation="2"
                   class="mt-6"
                 >
-                  <v-icon small class="mr-1">mdi-swap-horizontal</v-icon>
+                  <v-icon small class="mr-1">mdi-creation-outline</v-icon>
                   Toggle Glow
                 </v-btn>
                 
@@ -247,6 +268,7 @@
         },
         
         // UI layout dimensions
+        navbarHeight: 64,       // Height of the top navigation bar
         toolbarHeight: 200,     // Height of the bottom toolbar area (no longer used)
         drawerWidth: 400,       // Width of the right drawer panel
         
@@ -267,7 +289,6 @@
         isGlowIndeterminate: false,  // Whether glow state is indeterminate
         
         // Viewport configuration (only keeping what's used)
-        secondaryViewportMode: 0,     // Mode of secondary viewport (0=hidden, 1=visible)
         primaryViewportWidth: 0,      // Width of primary viewport
         primaryViewportHeight: 0,     // Height of primary viewport
         
@@ -456,7 +477,8 @@
       /**
        * Toggle glow effect on selected components
        * Adds or removes glow based on current state
-       */      changeGlowStatus() {
+       */      
+      changeGlowStatus() {
         console.log("changeGlowStatus started:", this.isGlow);
 
         const meshIDs = Object.keys(this.ahuObject["3d"].components.meshes);
