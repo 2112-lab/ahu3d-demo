@@ -1,17 +1,17 @@
 <template>
-  <!-- Main application container with dark background -->
-  <v-app id="appContainer" style="background-color:#333;">
+  <!-- Main application container with light background -->
+  <v-app id="appContainer" style="background-color:#f5f5f5;">
 
     <!-- Top navigation bar -->
     <v-app-bar 
       :height="navbarHeight"
-      color="#222" 
-      dark 
-      style="font-family:'Amazon Ember', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif; position:relative; z-index:1"
+      color="#ffffff" 
+      light
+      style="font-family:'Amazon Ember', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif; position:relative; z-index:1; border-bottom: 1px solid #e0e0e0;"
     >
       <!-- App title with link to home -->
       <v-toolbar-title style="width:230px; border:0px solid green">
-        <router-link to="/" style="text-decoration: none; color: inherit;">
+        <router-link to="/" style="text-decoration: none; color: #333;">
           <span class="rubik-mono-one-regular">Ahu3D Sandbox</span>
         </router-link>
       </v-toolbar-title>
@@ -35,8 +35,8 @@
           class="pt-0 pb-4 pl-4" 
           style="
             z-index:5; 
-            border-top:1px solid #222; 
-            background: #2a2a2a; 
+            border-top:1px solid #e0e0e0; 
+            background: #ffffff; 
             position:absolute; 
             bottom:0;
             width:100%;
@@ -51,8 +51,6 @@
               :loaded-components="loadedComponents"
               :selected-components="selectedComponents"
               :selected-component="selectedComponent"
-              :loaded-edges="loadedEdges"
-              :selected-edge="selectedEdge"
               :translate-value="translateValue"
               :component-size-factor="componentSizeFactor"
               :is-glow="isGlow"
@@ -64,7 +62,6 @@
               @update:selected-library-item="selectedLibraryItem = $event"
               @update:selected-components="selectedComponents = $event"
               @update:selected-component="selectedComponent = $event"
-              @update:selected-edge="selectedEdge = $event"
               @update:translate-value="translateValue = $event"
               @update:component-size-factor="componentSizeFactor = $event"
               @update:is-glow="isGlow = $event"
@@ -72,13 +69,8 @@
               @update:shift-wrap="shiftWrap = $event"
               @update:insert-index="insertIndex = $event"
               @update:selected-component-opacity="selectedComponentOpacity = $event"
-              @open-json="openJson"
-              @load-component="loadComponent"
-              @reset-scene="resetScene"
               @detect-glow-status="detectGlowStatus"
-              @set-multiple-translate-y="setMultipleTranslateY"
               @change-glow-status="changeGlowStatus"
-              @insert-component="insertComponent"
               @shift-component="shiftComponent"
             />
           </div>            
@@ -87,18 +79,19 @@
       </div>
       
       <!-- Right drawer area - 400px width with context-sensitive content -->
-      <div style="flex: 0 0 400px; border-left: 1px solid #222; width: 405px; background: #2a2a2a; z-index:5;" class="">
+      <div style="flex: 0 0 400px; border-left: 1px solid #e0e0e0; width: 405px; background: #ffffff; z-index:5;" class="">
         
         <!-- Xeto JSON Drawer -->
         <div class="drawerArea">
           <v-row no-gutters class="ma-3">
-            <h2 >Xeto JSON</h2>
+            <h2 style="color: #333;">Xeto JSON</h2>
             <br>
             <v-row no-gutters>
               <v-spacer/>
               <v-btn 
                 class="" 
                 outlined 
+                color="primary"
                 :disabled="mockXetoIndexSelected == null" 
                 @click="loadAppliedXeto"
               >
@@ -110,7 +103,7 @@
           <!-- Xeto JSON Editor -->
           <textarea 
             class="jsonDisplay mx-2" 
-            style="width:calc(100% - 15px); height:calc(100vh - 150px); border:1px solid #0004; overflow:auto; white-space:nowrap; position:relative; z-index:10;" 
+            style="width:calc(100% - 15px); height:calc(100vh - 150px); border:1px solid #ccc; overflow:auto; white-space:nowrap; position:relative; z-index:10;" 
             v-model="xetoJsonData"
           >
           </textarea>
@@ -156,8 +149,6 @@
         loadedComponents: [],        // List of components loaded in the scene
         selectedComponents: [],      // Currently selected components
         selectedComponent: null,     // Primary selected component
-        loadedEdges: [],             // List of edges (connections) between components
-        selectedEdge: null,          // Currently selected edge
         translateValue: 0,           // Y-translation value for component positioning
         componentSizeFactor: 1,      // Scaling factor for component size
         
@@ -185,13 +176,6 @@
     
     // Lifecycle hook - called after the instance has been mounted
     async mounted() {
-
-
-      // Development mode specific settings
-      if(process.env.NODE_ENV === "development") {
-        // Uncomment to adjust mode in development
-        // this.sandboxMode = "Component";
-      }
 
       // Calculate viewport dimensions
       this.primaryViewportWidth = window.innerWidth - this.drawerWidth;
@@ -317,32 +301,6 @@
           console.error("shiftComponent Error shifting component:", error);
         }
       },
-      
-      /**
-       * Inserts a new component into the AHU assembly
-       * Adds the selected library component at the selected edge position
-       * Can specify an explicit insertion index if needed
-       */
-      insertComponent() {
-        console.log("insertComponent started:", this.selectedEdge);
-        
-        // Parse the current Xeto JSON configuration
-        let xeto = JSON.parse(this.xetoJsonData);    
-        
-        // Convert insertIndex to a number if it's provided, otherwise use null
-        const insertIndex = this.insertIndex !== '' && this.insertIndex !== undefined 
-          ? parseInt(this.insertIndex) 
-          : null;
-      
-        // Call the Ahu3D library's insertComponent method to add the component
-        let newXeto = this.ahu3d.insertComponent(xeto, this.selectedLibraryItem, this.selectedEdge, insertIndex); 
-        
-        // Update the UI with the modified JSON data
-        this.xetoJsonData = JSON.stringify(newXeto, null, 2);
-        
-        // Reload the 3D visualization with the updated configuration
-        this.loadAppliedXeto();
-      },   
 
       /**
        * Detects glow status of selected components
@@ -445,22 +403,6 @@
       },
       
       /**
-       * Apply Y-translation to multiple selected components
-       * Moves components up or down in the 3D view
-       */
-      setMultipleTranslateY(value) {
-        console.log("setMultipleTranslateY started");
-        const meshIDs = Object.keys(this.ahuObject["3d"].components.meshes);
-        for(const selectedComponent of this.selectedComponents) {
-          const fullComponentID = meshIDs.filter(child => child.includes(selectedComponent))[0];
-          if(fullComponentID) {
-            console.log("setMultipleTranslateY fullComponentID:", fullComponentID);
-            this.ahu3d.translateY(fullComponentID, value);
-          }
-        }
-      },
-      
-      /**
        * Process and load Xeto configuration
        * Core method that connects Xeto JSON to 3D visualization
        */
@@ -509,19 +451,6 @@
             this.selectedComponents = [this.loadedComponents[0]];
             this.selectedComponent = this.loadedComponents[0];
 
-            // Extract edges from Xeto configuration
-            const appliedXetoEdges = appliedXeto.filter(child => child.spec.includes('Edge'));
-
-            // Build list of loaded edges
-            this.loadedEdges = [];
-            for(const i in appliedXetoEdges) {
-              const edge = appliedXetoEdges[i].id; 
-              this.loadedEdges.push(edge.split("::")[1]);
-            }
-            this.loadedEdges.sort();
-
-            // Set initial edge selection
-            this.selectedEdge = this.loadedEdges[0];
           }
         } 
         catch (e) {
@@ -537,57 +466,6 @@
       displayMockXeto(index = 0) {
         this.xetoJsonData = JSON.stringify(this.mockXetoArray[index], null, 2);
         this.mockXetoIndexSelected = index;
-      },
-      
-      /**
-       * Display JSON data for selected component type
-       * Shows detailed information about component in the library pane
-       */
-      openJson() {
-        const libraryItem = this.ahu3d.library[this.selectedLibraryItem];
-        // For debugging/development purposes, could be displayed in a modal or console
-        console.log("Library item JSON:", JSON.stringify(libraryItem, null, 2));
-      },
-      
-      /**
-       * Load single component from library
-       * Displays component in 3D view for inspection
-       */
-      async loadComponent() {
-        // Clear any existing content from scene
-        this.ahu3d.sceneHelper.clearScene();
-        
-        // Get component definition from library
-        const libraryItem = this.ahu3d.library[this.selectedLibraryItem];
-        
-        // Load component into scene
-        const component = await this.ahu3d.loadComponent(libraryItem);
-
-        // Adjust camera to fit component in view
-        this.ahu3d.sceneHelper.fitAssemblyIntoView();
-
-        // Apply size scaling factor
-        component.scale.x *= this.componentSizeFactor;
-        component.scale.y *= this.componentSizeFactor;
-        component.scale.z *= this.componentSizeFactor;
-
-        // Update bounding box dimensions to match new scale
-        component.userData.component.object.boundingBox.dimensions.x *= this.componentSizeFactor;
-        component.userData.component.object.boundingBox.dimensions.y *= this.componentSizeFactor;
-        component.userData.component.object.boundingBox.dimensions.z *= this.componentSizeFactor;
-
-        // Add extra Object3D utility methods
-        this.ahu3d.utils.extendObject3D(component);
-      },
-      
-      /**
-       * Reset the 3D scene and component selection
-       * Returns to clean slate for new configurations
-       */
-      resetScene() {
-        this.componentSizeFactor = 1;
-        this.selectedComponents = [];
-        this.ahu3d.sceneHelper.clearScene();
       },
       
       /**
@@ -634,22 +512,22 @@
 
     /* Track */
     ::-webkit-scrollbar-track {
-      background: #333; 
+      background: #f5f5f5; 
     }
     
     /* Handle */
     ::-webkit-scrollbar-thumb {
-      background: #555; 
+      background: #ccc; 
     }
 
     /* Handle on hover */
     ::-webkit-scrollbar-thumb:hover {
-      background: #555; 
+      background: #999; 
     }
 
     /* Corner of scrollbars */
     ::-webkit-scrollbar-corner {
-      background-color: #333; /* Match dark theme */
+      background-color: #f5f5f5; /* Match light theme */
     }
     
     /* Page wrapper styles */
@@ -671,7 +549,7 @@
   
     /* Button style */
     #button {
-      border:1px solid #5555;
+      border:1px solid #ccc;
       width:30px;
       height:30px;
     }
@@ -685,7 +563,7 @@
 
     /* Diagonal hatch pattern for visualization */
     .hatch-pattern {
-      background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='hatch' patternUnits='userSpaceOnUse' width='10' height='10'%3E%3Cpath d='M0,10 L10,0' stroke='%23fff8' stroke-width='1'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='10' height='10' fill='url(%23hatch)' /%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='hatch' patternUnits='userSpaceOnUse' width='10' height='10'%3E%3Cpath d='M0,10 L10,0' stroke='%23333' stroke-width='1'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='10' height='10' fill='url(%23hatch)' /%3E%3C/svg%3E");
       background-size: 10px 10px;
       background-repeat: repeat;
     }    
@@ -697,8 +575,8 @@
       font-family: monospace;
       font-size: 12px;
       resize: none;
-      color: white;
-      background: #222;
+      color: #333;
+      background: #ffffff;
       overflow-y: auto; /* Enable vertical scrolling */
     }
 

@@ -42,7 +42,7 @@ export default {
   ],
   vuetify: {
     // Vuetify options
-    theme: { dark: true },
+    theme: { dark: false },
   },
 
   // Modules: https://go.nuxtjs.dev/config-modules
