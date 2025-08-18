@@ -1,0 +1,90 @@
+name: Build and Push to S3
+
+on:
+  push:
+    branches:
+      - '*'  # This will trigger on any branch push
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    permissions:
+        contents: read
+        packages: read
+        id-token: write
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Get branch name
+      id: branch-name
+      run: echo "BRANCH_NAME=${GITHUB_REF#refs/heads/}" >> $GITHUB_OUTPUT
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm install
+      env:
+        PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+
+    - name: Install latest module
+      run: npm install @2112-lab/ahu3d@latest
+      env:
+        PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+        
+    - name: Output the module's resolved path
+      run: npm list @2112-lab/ahu3d --json
+    
+    - name: Build
+      run: npm run generate
+    
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v2
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: us-east-1
+
+    - name: Create deployment ZIP
+      run: |
+        cd dist
+        zip -r ../deployment.zip .
+        cd ..
+
+    - name: Make S3 folder
+      run: |
+        aws s3api put-object --bucket ahu3d-build --key "${{ steps.branch-name.outputs.BRANCH_NAME }}/"
+     
+    - name: Push to S3
+      run: |
+        aws s3 cp deployment.zip "s3://ahu3d-build/${{ steps.branch-name.outputs.BRANCH_NAME }}/deployment.zip" --acl bucket-owner-full-control
+
+    - name: Check if Amplify branch exists
+      id: check-branch
+      run: |
+        BRANCH_EXISTS=$(aws amplify get-branch --app-id d346mnml1635yh --branch-name ${{ steps.branch-name.outputs.BRANCH_NAME }} 2>&1 || echo "not found")
+        if [[ $BRANCH_EXISTS == *"not found"* ]]; then
+          echo "BRANCH_EXISTS=false" >> $GITHUB_OUTPUT
+        else
+          echo "BRANCH_EXISTS=true" >> $GITHUB_OUTPUT
+        fi
+      
+    - name: Create Amplify branch if it doesn't exist
+      if: steps.check-branch.outputs.BRANCH_EXISTS == 'false'
+      run: |
+        aws amplify create-branch \
+          --app-id d346mnml1635yh \
+          --branch-name ${{ steps.branch-name.outputs.BRANCH_NAME }}
+
+    - name: Redeploy Amplify App
+      run: |
+        aws amplify start-deployment \
+          --app-id d346mnml1635yh \
+          --branch-name ${{ steps.branch-name.outputs.BRANCH_NAME }} \
+          --source-url "s3://ahu3d-build/${{ steps.branch-name.outputs.BRANCH_NAME }}/deployment.zip"

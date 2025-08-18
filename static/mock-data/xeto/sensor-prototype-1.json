@@ -1,0 +1,170 @@
+[
+  {
+    "id": "r:novo.graphics::Ahu-0",
+    "spec": "r:novo.graphics::AhuGroup",
+    "graphicLocation": {
+      "start": "A1",
+      "end": "C3"
+    },
+    "ducts": [
+      "r:novo.graphics::Duct-0",
+      "r:novo.graphics::Duct-1",
+      "r:novo.graphics::Duct-2",
+      "r:novo.graphics::Duct-3"
+    ],
+    "blockStyle": {
+      "ductEnds": "none",
+      "flowDirection": "startToEnd",
+      "componentPadding": {
+        "startSpace": 250,
+        "endSpace": 250
+      },
+      "joints": {
+        "style": "diagonal",
+        "direction": "outwards",
+        "context": "adjacent",
+        "yStyle": "orthogonal",
+        "yDirection": "outwards",
+        "padding": 250
+      }
+    }
+  },
+  {
+    "id": "r:novo.graphics::Duct-0",
+    "spec": "r:novo.graphics::DuctEdge",
+    "graphicLocation": {
+      "start": "A2",
+      "end": "B2",
+      "size": "medium"
+    },
+    "blockStyle": {
+      "ductEnds": "none",
+      "flowDirection": "startToEnd",
+      "componentPadding": {
+        "startSpace": 250,
+        "endSpace": 250
+      }
+    },
+    "components": [
+      "r:novo.graphics::GenericSensor-0"
+    ]
+  },
+  {
+    "id": "r:novo.graphics::Duct-1",
+    "spec": "r:novo.graphics::DuctEdge",
+    "graphicLocation": {
+      "start": "B2",
+      "end": "B1",
+      "size": "medium"
+    },
+    "blockStyle": {
+      "ductEnds": "none",
+      "flowDirection": "startToEnd",
+      "componentPadding": {
+        "startSpace": 250,
+        "endSpace": 250
+      }
+    },
+    "components": [
+      "r:novo.graphics::TemperatureSensor-1"
+    ]
+  },
+  {
+    "id": "r:novo.graphics::Duct-2",
+    "spec": "r:novo.graphics::DuctEdge",
+    "graphicLocation": {
+      "start": "B2",
+      "end": "C2",
+      "size": "medium"
+    },
+    "blockStyle": {
+      "ductEnds": "none",
+      "flowDirection": "startToEnd",
+      "componentPadding": {
+        "startSpace": 250,
+        "endSpace": 250
+      }
+    },
+    "components": [
+      "r:novo.graphics::GenericSensor-2"
+    ]
+  },
+  {
+    "id": "r:novo.graphics::Duct-3",
+    "spec": "r:novo.graphics::DuctEdge",
+    "graphicLocation": {
+      "start": "B2",
+      "end": "B3",
+      "size": "medium"
+    },
+    "blockStyle": {
+      "ductEnds": "none",
+      "flowDirection": "startToEnd",
+      "componentPadding": {
+        "startSpace": 250,
+        "endSpace": 250
+      }
+    },
+    "components": [
+      "r:novo.graphics::TemperatureSensor-3"
+    ]
+  },
+
+  {
+    "id": "r:novo.graphics::GenericSensor-2",
+    "spec": "r:novo.graphics::Component",
+    "componentId": "r:novo.graphics::GenericSensor",
+    "blockStyle": {
+      "componentPadding": {
+        "startSpace": 250,
+        "endSpace": 250
+      }
+    }
+  },
+
+  {
+    "id": "r:novo.graphics::GenericSensor-0",
+    "spec": "r:novo.graphics::Component",
+    "componentId": "r:novo.graphics::GenericSensor",
+    "blockStyle": {
+      "componentPadding": {
+        "startSpace": 250,
+        "endSpace": 250
+      }
+    }
+  },
+  {
+    "id": "r:novo.graphics::TemperatureSensor-1",
+    "spec": "r:novo.graphics::Component",
+    "componentId": "r:novo.graphics::TemperatureSensor",
+    "blockStyle": {
+      "componentPadding": {
+        "startSpace": 250,
+        "endSpace": 250
+      }
+    }
+  },
+  {
+    "id": "r:novo.graphics::GenericSensor-2",
+    "spec": "r:novo.graphics::Component",
+    "componentId": "r:novo.graphics::GenericSensor",
+    "blockStyle": {
+      "componentPadding": {
+        "startSpace": 250,
+        "endSpace": 250
+      }
+    }
+  },
+  {
+    "id": "r:novo.graphics::TemperatureSensor-3",
+    "spec": "r:novo.graphics::Component",
+    "componentId": "r:novo.graphics::TemperatureSensor",
+    "blockStyle": {
+      "componentPadding": {
+        "startSpace": 250,
+        "endSpace": 250
+      }
+    }
+  }
+
+]

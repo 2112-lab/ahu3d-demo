@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   version="1.1"
+   width="49.999996pt"
+   height="99.999985pt"
+   viewBox="0 0 49.993647 99.987287"
+   id="svg3"
+   sodipodi:docname="Sensor-Generic-1.1.0.svg"
+   inkscape:version="1.3 (0e150ed6c4, 2023-07-21)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview3"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="pt"
+     inkscape:zoom="2.4825397"
+     inkscape:cx="-12.084399"
+     inkscape:cy="91.640026"
+     inkscape:window-width="2560"
+     inkscape:window-height="1369"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg3" />
+  <defs
+     id="defs1" />
+  <path
+     id="circle1"
+     style="fill:none;stroke:#000000;stroke-width:3.1365"
+     d="m 28.347037,129.71371 a 3.3469641,3.7008722 0 0 1 -3.346965,3.70088 3.3469641,3.7008722 0 0 1 -3.346964,-3.70088 3.3469641,3.7008722 0 0 1 3.346964,-3.70087 3.3469641,3.7008722 0 0 1 3.346965,3.70087 z" />
+  <path
+     d="M 1.5682499,41.498251 H 48.425399"
+     stroke="#000000"
+     stroke-width="0.0372835"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     fill="none"
+     id="path1"
+     style="stroke-width:3.1365;stroke-dasharray:none" />
+  <path
+     d="M 48.425399,63.086471 V 37.797393 A 1.1156464,1.233615 0 0 0 47.309753,36.563805 H 2.6838959 a 1.1156464,1.233615 0 0 0 -1.115646,1.233588 v 25.289078 a 1.1156464,1.233615 0 0 0 1.115646,1.233637 H 47.309753 a 1.1156464,1.233615 0 0 0 1.115646,-1.233637"
+     stroke="#000000"
+     stroke-width="0.0372835"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     fill="none"
+     id="path2"
+     style="stroke-width:3.1365;stroke-dasharray:none" />
+  <path
+     d="M 24.996823,64.320108 V 126.00088"
+     stroke="#000000"
+     stroke-width="0.0372835"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     fill="none"
+     id="path3"
+     style="stroke-width:3.1365;stroke-dasharray:none" />
+</svg>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   version="1.1"
+   width="400.00003pt"
+   height="1000.0001pt"
+   viewBox="0 0 399.94924 999.87308"
+   id="svg9"
+   sodipodi:docname="Fan-Propeller-1.1.0.svg"
+   inkscape:version="1.3 (0e150ed6c4, 2023-07-21)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview9"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="pt"
+     inkscape:zoom="0.31031746"
+     inkscape:cx="1888.3887"
+     inkscape:cy="1890"
+     inkscape:window-width="2560"
+     inkscape:window-height="1369"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg9" />
+  <defs
+     id="defs1" />
+  <path
+     d="M 209.00562,462.47933 273.60908,194.52856"
+     stroke="#000000"
+     stroke-width="0.151397"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     fill="none"
+     id="path1"
+     style="stroke-width:19.3241;stroke-dasharray:none" />
+  <path
+     d="M 190.9436,462.47933 126.34014,194.52856"
+     stroke="#000000"
+     stroke-width="0.151397"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     fill="none"
+     id="path2"
+     style="stroke-width:19.3241;stroke-dasharray:none" />
+  <ellipse
+     cx="200.0006"
+     cy="499.6286"
+     stroke="#000000"
+     stroke-width="0.151397"
+     fill="none"
+     id="circle2"
+     rx="30.448442"
+     ry="39.219948"
+     style="stroke-width:19.3241;stroke-dasharray:none" />
+  <path
+     d="m 126.34014,805.34469 c -1.71598,17.27738 -1.15565,36.16595 1.76955,53.83497 2.92524,17.66892 8.21535,34.11887 15.06557,47.71464 3.42513,6.79797 7.2403,12.8824 11.52672,18.34558 4.28642,5.46289 9.04413,10.30491 13.99681,14.17288 9.90533,7.73594 20.59057,11.57645 31.27582,11.57645 10.68523,0 21.37046,-3.84051 31.27582,-11.57645 4.95267,-3.86797 9.71034,-8.70999 13.99679,-14.17288 4.28643,-5.46318 8.10159,-11.54761 11.52673,-18.34558 6.85024,-13.59577 12.14034,-30.04572 15.06555,-47.71464 2.92522,-17.66902 3.48556,-36.55759 1.76958,-53.83497"
+     stroke="#000000"
+     stroke-width="0.151397"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     fill="none"
+     id="path3"
+     style="stroke-width:19.3241;stroke-dasharray:none" />
+  <path
+     d="m 126.34014,194.52856 c -1.71598,-17.27767 -1.15565,-36.16605 1.76955,-53.83516 2.92524,-17.66902 8.21535,-34.11888 15.06557,-47.714638 3.42513,-6.79798 7.2403,-12.882313 11.52672,-18.345394 4.28642,-5.463179 9.04413,-10.305104 13.99681,-14.17327 9.90533,-7.735842 20.59057,-11.576152 31.27582,-11.576152 10.68523,0 21.37046,3.84031 31.27582,11.576152 4.95267,3.868166 9.71034,8.710091 13.99679,14.17327 4.28643,5.463081 8.10159,11.547414 11.52673,18.345394 6.85024,13.595758 12.14034,30.045618 15.06555,47.714638 2.92522,17.66911 3.48556,36.55749 1.76958,53.83516"
+     stroke="#000000"
+     stroke-width="0.151397"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     fill="none"
+     id="path4"
+     style="stroke-width:19.3241;stroke-dasharray:none" />
+  <path
+     d="M 359.83715,9.6620502 V 990.21101"
+     stroke="#000000"
+     stroke-width="0.151397"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     fill="none"
+     id="path5"
+     style="stroke-width:19.3241;stroke-dasharray:none" />
+  <path
+     d="M 40.11206,9.6620502 V 990.21101"
+     stroke="#000000"
+     stroke-width="0.151397"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     fill="none"
+     id="path6"
+     style="stroke-width:19.3241;stroke-dasharray:none" />
+  <path
+     d="M 9.6620502,990.21101 H 390.28719 V 9.6620502 H 9.6620502 Z"
+     stroke="#000000"
+     stroke-width="0.151397"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     fill="none"
+     id="path7"
+     style="stroke-width:19.3241;stroke-dasharray:none" />
+  <path
+     d="M 190.9436,537.39383 126.34014,805.34469"
+     stroke="#000000"
+     stroke-width="0.151397"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     fill="none"
+     id="path8"
+     style="stroke-width:19.3241;stroke-dasharray:none" />
+  <path
+     d="m 209.00562,537.39383 64.60346,267.95086"
+     stroke="#000000"
+     stroke-width="0.151397"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     fill="none"
+     id="path9"
+     style="stroke-width:19.3241;stroke-dasharray:none" />
+</svg>

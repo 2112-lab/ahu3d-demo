@@ -1,0 +1,48 @@
+{
+    "panelRows": 2,
+    "components": {
+      "all": [
+        "r:novo.graphics::FanHorizontal-0",
+        "r:novo.graphics::FanHorizontal-1"
+      ],
+      "connected": [
+        "r:novo.graphics::FanHorizontal-0"
+      ],
+      "unconnected": [
+        "r:novo.graphics::FanHorizontal-1"
+      ]
+    },
+    "cables": [
+      {
+        "id": "SCHP2-CS",
+        "label": "Current Switch Cable",
+        "equipment": "Switch",
+        "idTag": "r:novo.graphics::FanHorizontal-0",
+        "pointName": "FanHorizontal-0 Curr. Switch",
+        "markers": "SCHP2-CS",
+        "wires": [
+          {
+            "id": "SCHP2-CS-Wire-1",
+            "fieldWiring": "Blue",
+            "panelWiringId": "I1-1A",
+            "color": "Blue",
+            "size": "18-3"
+          },
+          {
+            "id": "SCHP2-CS-Wire-2",
+            "fieldWiring": "Yellow",
+            "panelWiringId": "I1-1B",
+            "color": "Yellow",
+            "size": "18-3"
+          },
+          {
+            "id": "SCHP2-CS-Wire-3",
+            "fieldWiring": "Purple",
+            "panelWiringId": "I1-1C",
+            "color": "Purple",
+            "size": "18-3"
+          }
+        ]
+      }
+    ]
+  }
