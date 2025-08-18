@@ -1,119 +1,200 @@
-<template>
+<template>  
   <!-- Main application container with light background -->
-  <v-app id="appContainer" style="background-color:#f5f5f5;">
-
-    <!-- Top navigation bar -->
-    <v-app-bar 
-      :height="navbarHeight"
-      color="#ffffff" 
-      light
-      style="font-family:'Amazon Ember', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif; position:relative; z-index:1; border-bottom: 1px solid #e0e0e0;"
-    >
-      <!-- App title with link to home -->
-      <v-toolbar-title style="width:230px; border:0px solid green">
-        <router-link to="/" style="text-decoration: none; color: #333;">
-          <span class="rubik-mono-one-regular">Ahu3D Sandbox</span>
-        </router-link>
-      </v-toolbar-title>
-
-    </v-app-bar>
-
-    <!-- Main content area - flexible layout with primary viewport and drawer -->
-    <div style="display: flex; height: calc(100vh - 64px - 15px); width: 100%;">
-      <!-- Left side - Primary viewport area -->
+  <v-app id="appContainer" style="background-color:#f5f5f5;">     
+    
+    <!-- Main content area - flexible layout with primary viewport and right sidebar -->    
+    <div style="display: flex; height: calc(100vh); width: 100%; overflow: hidden;">      
       <div 
-        style="display: flex; flex-direction: column;"
-        :style="'flex: 0 0 calc(100% - ' + this.drawerWidth + 'px)'"
-      >         
+        id="scene-container" 
+        ref="sceneContainer"
+        style="position:absolute; top:20px; left:20px; right:420px; bottom:20px; box-shadow: 0 2px 4px -1px rgba(0,0,0,.2), 0 4px 5px 0 rgba(0,0,0,.14), 0 1px 10px 0 rgba(0,0,0,.12)"
+      >
         <!-- Primary 3D viewport - shown when secondaryViewportMode is 0 -->
-        <div v-show="secondaryViewportMode == 0" id="primaryViewport">
+        <div v-show="secondaryViewportMode == 0" id="primaryViewport" style="width: 100%; height: 100%;">
           <!-- Content for the scene container - Ahu3D will attach here -->
         </div>
+      </div>   
+    </div>    
+
+    <!-- Right Sidebar with Expandable Cards -->
+    <div style="position: fixed; top: 20px; right: 20px; bottom: 20px; width: 380px; z-index: 100;">
+      <div style="height: 100%; overflow-y: auto; padding: 4px;">
         
-        <!-- Bottom Panel - Mode-specific controls -->
-        <div 
-          class="pt-0 pb-4 pl-4" 
-          style="
-            z-index:5; 
-            border-top:1px solid #e0e0e0; 
-            background: #ffffff; 
-            position:absolute; 
-            bottom:0;
-            width:100%;
-          " 
-          :style="'height:' + this.toolbarHeight + 'px'"
+        <!-- Xeto JSON Card -->
+        <v-card 
+          elevation="4" 
+          class="mb-4"
+          style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);"
         >
-
-          <div class="pt-2">
-            <ComponentPanel
-              :library="library"
-              :selected-library-item="selectedLibraryItem"
-              :loaded-components="loadedComponents"
-              :selected-components="selectedComponents"
-              :selected-component="selectedComponent"
-              :translate-value="translateValue"
-              :component-size-factor="componentSizeFactor"
-              :is-glow="isGlow"
-              :is-glow-indeterminate="isGlowIndeterminate"
-              :shift-offset="shiftOffset"
-              :shift-wrap="shiftWrap"
-              :insert-index="insertIndex"
-              :selected-component-opacity="selectedComponentOpacity"
-              @update:selected-library-item="selectedLibraryItem = $event"
-              @update:selected-components="selectedComponents = $event"
-              @update:selected-component="selectedComponent = $event"
-              @update:translate-value="translateValue = $event"
-              @update:component-size-factor="componentSizeFactor = $event"
-              @update:is-glow="isGlow = $event"
-              @update:shift-offset="shiftOffset = $event"
-              @update:shift-wrap="shiftWrap = $event"
-              @update:insert-index="insertIndex = $event"
-              @update:selected-component-opacity="selectedComponentOpacity = $event"
-              @detect-glow-status="detectGlowStatus"
-              @change-glow-status="changeGlowStatus"
-              @shift-component="shiftComponent"
-            />
-          </div>            
-
-        </div>
-      </div>
-      
-      <!-- Right drawer area - 400px width with context-sensitive content -->
-      <div style="flex: 0 0 400px; border-left: 1px solid #e0e0e0; width: 405px; background: #ffffff; z-index:5;" class="">
-        
-        <!-- Xeto JSON Drawer -->
-        <div class="drawerArea">
-          <v-row no-gutters class="ma-3">
-            <h2 style="color: #333;">Xeto JSON</h2>
-            <br>
-            <v-row no-gutters>
-              <v-spacer/>
-              <v-btn 
-                class="" 
-                outlined 
-                color="primary"
-                :disabled="mockXetoIndexSelected == null" 
-                @click="loadAppliedXeto"
-              >
-                Apply & Load
-              </v-btn>
-            </v-row>
-          </v-row>          
-          
-          <!-- Xeto JSON Editor -->
-          <textarea 
-            class="jsonDisplay mx-2" 
-            style="width:calc(100% - 15px); height:calc(100vh - 150px); border:1px solid #ccc; overflow:auto; white-space:nowrap; position:relative; z-index:10;" 
-            v-model="xetoJsonData"
+          <v-card-subtitle 
+            class="d-flex align-center cursor-pointer py-3" 
+            @click="expandedSections.xetoJson = !expandedSections.xetoJson"
           >
-          </textarea>
-        </div>
+            <v-icon small class="mr-2" color="primary">mdi-code-json</v-icon>
+            <span class="font-weight-medium">Xeto JSON</span>
+            <v-spacer></v-spacer>
+            <v-btn 
+              x-small
+              outlined 
+              color="primary"
+              :disabled="mockXetoIndexSelected == null" 
+              @click.stop="loadAppliedXeto"
+              class="mr-2"
+            >
+              Apply & Load
+            </v-btn>
+            <v-icon :class="{ 'rotate-180': expandedSections.xetoJson }">
+              mdi-chevron-down
+            </v-icon>
+          </v-card-subtitle>
+          <v-expand-transition>
+            <v-card-text v-show="expandedSections.xetoJson" class="pt-0">
+              <div class="card-description text-caption text--secondary mb-3">
+                Edit and apply Xeto JSON configuration for the 3D scene
+              </div>
+              <!-- Xeto JSON Editor -->
+              <textarea 
+                class="jsonDisplay" 
+                style="width: 100%; height: 400px; border: 1px solid #ccc; overflow: auto; white-space: nowrap; font-size: 11px;" 
+                v-model="xetoJsonData"
+              >
+              </textarea>
+            </v-card-text>
+          </v-expand-transition>
+        </v-card>
 
-        
+        <!-- Component Effects Card -->
+        <v-card 
+          elevation="4" 
+          class="mb-4"
+          style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);"
+        >
+          <v-card-subtitle 
+            class="d-flex align-center cursor-pointer py-3" 
+            @click="expandedSections.componentEffects = !expandedSections.componentEffects"
+          >
+            <v-icon small class="mr-2" color="success">mdi-sparkles</v-icon>
+            <span class="font-weight-medium">Component Effects</span>
+            <v-spacer></v-spacer>
+            <v-icon :class="{ 'rotate-180': expandedSections.componentEffects }">
+              mdi-chevron-down
+            </v-icon>
+          </v-card-subtitle>
+          <v-expand-transition>
+            <v-card-text v-show="expandedSections.componentEffects" class="pt-0">
+              <div class="card-description text-caption text--secondary mb-3">
+                Apply visual effects like glow to selected components
+              </div>
+              
+              <v-select
+                v-model="selectedComponents"
+                :items="loadedComponents"
+                label="Select Components"
+                multiple
+                outlined
+                hide-details
+                @change="detectGlowStatus"
+                dense
+                class="mb-3"
+              >
+                <template v-slot:selection="{ item, index }">
+                  <v-chip small v-if="index === 0">
+                    <span>{{ item }}</span>
+                  </v-chip>
+                  <span
+                    v-if="index === 1"
+                    class="grey--text text-caption"
+                  >
+                    (+{{ selectedComponents.length - 1 }} others)
+                  </span>
+                </template>
+              </v-select>
+
+              <div class="d-flex align-center">
+                <span class="mr-3">Glow State</span>
+                <v-checkbox
+                  :value="isGlow"
+                  :indeterminate="isGlowIndeterminate"
+                  @change="changeGlowStatus"
+                  dense
+                  hide-details
+                />
+              </div>
+            </v-card-text>
+          </v-expand-transition>
+        </v-card>
+
+        <!-- Shift Component Card -->
+        <v-card 
+          elevation="4" 
+          class="mb-4"
+          style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);"
+        >
+          <v-card-subtitle 
+            class="d-flex align-center cursor-pointer py-3" 
+            @click="expandedSections.shiftComponent = !expandedSections.shiftComponent"
+          >
+            <v-icon small class="mr-2" color="info">mdi-swap-horizontal</v-icon>
+            <span class="font-weight-medium">Shift Component</span>
+            <v-spacer></v-spacer>
+            <v-icon :class="{ 'rotate-180': expandedSections.shiftComponent }">
+              mdi-chevron-down
+            </v-icon>
+          </v-card-subtitle>
+          <v-expand-transition>
+            <v-card-text v-show="expandedSections.shiftComponent" class="pt-0">
+              <div class="card-description text-caption text--secondary mb-3">
+                Move components within the AHU assembly sequence
+              </div>
+              
+              <v-select
+                v-model="selectedComponent"
+                :items="loadedComponents"
+                label="Select Component"
+                outlined
+                hide-details
+                dense
+                class="mb-3"
+              >
+              </v-select>
+              
+              <v-row no-gutters class="mb-3">
+                <v-col cols="6" class="pr-2">
+                  <v-text-field
+                    v-model="shiftOffset"
+                    label="Offset"
+                    type="number"
+                    outlined
+                    dense
+                    hide-details
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="6" class="pl-2 d-flex align-center">
+                  <v-checkbox
+                    v-model="shiftWrap"
+                    label="Wrap"
+                    dense
+                    hide-details
+                  ></v-checkbox>
+                </v-col>
+              </v-row>
+              
+              <v-btn 
+                color="info" 
+                @click="shiftComponent"
+                block
+                :disabled="!selectedComponent"
+                elevation="2"
+              >
+                <v-icon small class="mr-1">mdi-swap-horizontal</v-icon>
+                Shift Component
+              </v-btn>
+            </v-card-text>
+          </v-expand-transition>
+        </v-card>
+
       </div>
-    </div>
-      
-  </v-app>
+    </div>  </v-app>
   </template>
   
   <script>
@@ -135,9 +216,15 @@
         // Component library containing 3D models and metadata
         library: {},
         
+        // UI state
+        expandedSections: {              // Track which card sections are expanded
+          xetoJson: true,                // Xeto JSON card (start expanded)
+          componentEffects: false,       // Component Effects card
+          shiftComponent: false,         // Shift Component card
+        },
+        
         // UI layout dimensions
-        navbarHeight: 64,       // Height of the top navigation bar
-        toolbarHeight: 200,     // Height of the bottom toolbar area
+        toolbarHeight: 200,     // Height of the bottom toolbar area (no longer used)
         drawerWidth: 400,       // Width of the right drawer panel
         
         // Component selection and manipulation state
@@ -177,9 +264,12 @@
     // Lifecycle hook - called after the instance has been mounted
     async mounted() {
 
-      // Calculate viewport dimensions
-      this.primaryViewportWidth = window.innerWidth - this.drawerWidth;
-      this.primaryViewportHeight = window.innerHeight - this.toolbarHeight - this.navbarHeight;
+      // Calculate viewport dimensions - account for the right panel and padding
+      const rightPanelWidth = 420; // 380px panel + 40px padding
+      const totalHorizontalOffset = rightPanelWidth + 40; // Additional padding
+      
+      this.primaryViewportWidth = window.innerWidth - totalHorizontalOffset;
+      this.primaryViewportHeight = window.innerHeight - 40; // Account for top/bottom padding (no navbar)
 
       // Configure Ahu3D instance
       const ahu3dConfigs = {
@@ -473,9 +563,12 @@
        * Updates renderer and camera to match new dimensions
        */
       resize3dViewport() {
-        // Calculate new dimensions
-        this.primaryViewportWidth = window.innerWidth - this.drawerWidth;
-        this.primaryViewportHeight = window.innerHeight - this.toolbarHeight - this.navbarHeight;
+        // Calculate new dimensions - account for the right panel, and padding
+        const rightPanelWidth = 420; // 380px panel + 40px padding
+        const totalHorizontalOffset = rightPanelWidth + 40; // Additional padding
+        
+        this.primaryViewportWidth = window.innerWidth - totalHorizontalOffset;
+        this.primaryViewportHeight = window.innerHeight - 40; // Account for top/bottom padding (no navbar)
 
         // Update renderer size
         this.ahu3d.sceneHelper.renderer.setSize(this.primaryViewportWidth, this.primaryViewportHeight);
@@ -529,6 +622,24 @@
     ::-webkit-scrollbar-corner {
       background-color: #f5f5f5; /* Match light theme */
     }
+
+    /* Card expansion animation */
+    .rotate-180 {
+      transform: rotate(180deg);
+    }
+    
+    .v-icon {
+      transition: transform 0.3s ease;
+    }
+
+    /* Card hover effects */
+    .cursor-pointer:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+
+    .card-description {
+      line-height: 1.4;
+    }
     
     /* Page wrapper styles */
     #pageWrapper {
@@ -570,8 +681,6 @@
     
     /* JSON display textarea style */
     .jsonDisplay {
-      width: 370px;
-      height: calc(100vh - 200px); /* Adjusted to leave space for other UI elements */
       font-family: monospace;
       font-size: 12px;
       resize: none;
@@ -585,11 +694,6 @@
         outline: none;
         border: none;
         box-shadow: none;
-    }
-
-    /* Drawer area sizing */
-    .drawerArea {
-      height:calc(100vh - 64px);
     }
 
     /* Prevent select overflow */
