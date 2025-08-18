@@ -16,18 +16,6 @@
         </router-link>
       </v-toolbar-title>
 
-      <!-- Navigation mode buttons (Xeto, Component, Wiring, etc.) -->
-      <v-row no-gutters justify="center" style="position:absolute; right:25%; width:calc(75% - 250px)">
-        <v-btn 
-          outlined class="mx-1" 
-          :style="sandboxMode === key ? 'border:2px solid #fffa; background:#fff3' : 'border:1px solid #fffa'"
-          v-for="([key]) in Object.entries(navBtns)" 
-          :key="key"
-          @click="sandboxMode = key"
-        >
-          {{ key }}
-        </v-btn>
-      </v-row>
     </v-app-bar>
 
     <!-- Main content area - flexible layout with primary viewport and drawer -->
@@ -36,55 +24,27 @@
       <div 
         style="display: flex; flex-direction: column;"
         :style="'flex: 0 0 calc(100% - ' + this.drawerWidth + 'px)'"
-      >          
-          <!-- Primary 3D viewport - shown when secondaryViewportMode is 0 -->
-          <div v-show="secondaryViewportMode == 0" id="primaryViewport">
-            <!-- Content for the scene container - Ahu3D will attach here -->
-          </div>
-          
-          <!-- Secondary Konva container - shown when secondaryViewportMode is 1 -->
-          <div v-show="secondaryViewportMode == 1" style="border:1px solid #fff0;">
-            <div 
-              id="primaryKonvaContainer"
-              contain
-              class="ma-1"
-              :style="'width:' + (primaryViewportWidth - 10) + 'px; height:' + (primaryViewportHeight - 10) + 'px;'"
-            >
-            </div>
-          </div>
+      >         
+        <!-- Primary 3D viewport - shown when secondaryViewportMode is 0 -->
+        <div v-show="secondaryViewportMode == 0" id="primaryViewport">
+          <!-- Content for the scene container - Ahu3D will attach here -->
+        </div>
+        
+        <!-- Bottom Panel - Mode-specific controls -->
+        <div 
+          class="pt-0 pb-4 pl-4" 
+          style="
+            z-index:5; 
+            border-top:1px solid #222; 
+            background: #2a2a2a; 
+            position:absolute; 
+            bottom:0;
+            width:100%;
+          " 
+          :style="'height:' + this.toolbarHeight + 'px'"
+        >
 
-          <!-- Wiring viewport - shown when wiringViewportMode is 2 -->
-          <div v-if="wiringViewportMode == 2" style="position:absolute; height: 100%; width: 100%; overflow: auto; background:#333; z-index:0">
-            <!-- Wiring Table component -->
-            <div v-if="wiringMode == 'Table' && !resetWiringViewport" style="height: 100%;">
-              <WiringTable :ahu3d="ahu3d" :wiringData="wiringData" style="width:calc(100% - 400px)"/>
-            </div>
-            <!-- Wiring Diagram component -->
-            <div v-if="wiringMode == 'Diagram' && !resetWiringViewport" style="height: 100%;">
-              <WiringDiagram
-                :ahu3d="ahu3d"
-                :wiringData="wiringData" 
-                style="width:calc(100% - 400px); height:calc(100% - 200px)"
-              />
-            </div>
-          </div>
-                 
-          
-          <!-- Bottom Panel - Mode-specific controls -->
-          <div 
-            class="pt-0 pb-4 pl-4" 
-            style="
-              z-index:5; 
-              border-top:1px solid #222; 
-              background: #2a2a2a; 
-              position:absolute; 
-              bottom:0;
-              width:100%;
-            " 
-            :style="'height:' + this.toolbarHeight + 'px'"
-          >
-          <!-- Component Mode Panel -->
-          <div v-show="sandboxMode === 'Component'" class="pt-2">
+          <div class="pt-2">
             <ComponentPanel
               :library="library"
               :selected-library-item="selectedLibraryItem"
@@ -123,96 +83,16 @@
               @shift-component="shiftComponent"
               @set-selected-component-opacity="setSelectedComponentOpacity"
             />
-          </div>
+          </div>            
 
-            <!-- Wiring Mode Panel -->
-            <div v-show="sandboxMode === 'Wiring'" class="pt-2 pb-2">
-              <WiringPanel :ahu3d="ahu3d"/>
-            </div>
-
-            <!-- Xeto Mode Panel -->
-            <div v-show="sandboxMode === 'Xeto'" class="pt-2 pb-2">
-              <div 
-                style="border:1px solid #222; background:#2a2a2a; width:275px; height:275px; position:absolute; bottom:0" 
-                :style="'right:' + (this.drawerWidth - 7) + 'px'"
-              >
-                <XetoGenerator 
-                  :mode="mode" 
-                  :library="library" 
-                  @updateXetoJson="xetoJsonData = $event; autoLoad()" 
-                  @activeDuctBlock="changeActiveDuctBlock($event)"
-                  :changedDuctBlock="changedDuctBlock"
-                  :joint-style="jointStyle"
-                  :joint-direction="jointDirection"
-                  :joint-context="jointContext"
-                  :joint-y-style="jointYStyle"
-                  :joint-y-direction="jointYDirection"
-                  :duct-flow-direction="ductFlowDirection"
-                  :duct-size="ductSize"
-                  :duct-ends="ductEnds"
-                />
-              </div>
-
-              <XetoPanel
-                :mode="mode"
-                :toolbarHeight="toolbarHeight"
-                :is-auto-load="isAutoLoad"
-                :xetoJsonData="xetoJsonData"
-                :joint-style="jointStyle"
-                :joint-direction="jointDirection"
-                :joint-context="jointContext"
-                :joint-y-style="jointYStyle"
-                :joint-y-direction="jointYDirection"
-                :active-duct-block="activeDuctBlock"
-                :duct-flow-direction="ductFlowDirection"
-                :duct-size="ductSize"
-                :duct-ends="ductEnds"
-                @update:mode="mode = $event"
-                @update:is-auto-load="isAutoLoad = $event"
-                @update:joint-style="changeJointStyle($event)"
-                @update:joint-direction="changeJointDirection($event)"
-                @update:joint-context="changeJointContext($event)"
-                @update:joint-y-style="changeJointYStyle($event)"
-                @update:joint-y-direction="changeJointYDirection($event)"
-                @update:duct-flow-direction="changeDuctFlow($event)"
-                @update:duct-size="changeDuctSize($event)"
-                @update:duct-ends="changeDuctEnds($event)"
-                @file-selected="onFileSelected($event)"
-                @export-json="exportJson"
-                @reset-scene="resetScene"
-              />
-              
-            </div>
-
-            <!-- Code Mode Panel -->
-            <div v-show="sandboxMode === 'Code'" class="pt-2 pb-2">       
-              <h3 class="mb-2">Lambda Url POST:</h3>       
-              <v-btn small outlined @click="sendPostRequest" class="mr-2">
-                onlyGLB
-              </v-btn>
-              <v-btn small outlined @click="resetScene" class="mr-2">
-                Reset
-              </v-btn>
-            </div>
-
-            <!-- Test Mode Panel -->
-            <div v-show="sandboxMode === 'Test'" class="pt-2 pb-2">
-              <div 
-                style="border:1px solid #222; background:#2a2a2a; width:275px; height:275px; position:absolute; bottom:0" 
-                :style="'right:' + (this.drawerWidth - 7) + 'px'"
-              >
-                <TestingDiagram :mode="mode" :library="library" @updateXetoJson="xetoJsonData = $event" :ahuItem="ahuItem"/>
-              </div>
-            </div> 
-
-          </div>
+        </div>
       </div>
       
       <!-- Right drawer area - 400px width with context-sensitive content -->
       <div style="flex: 0 0 400px; border-left: 1px solid #222; width: 405px; background: #2a2a2a; z-index:5;" class="">
         
         <!-- Xeto JSON Drawer -->
-        <div class="drawerArea" v-show="sandboxMode === 'Xeto'">
+        <div class="drawerArea">
           <v-row no-gutters class="ma-3">
             <h2 >Xeto JSON</h2>
             <br>
@@ -227,7 +107,9 @@
                 Apply & Load
               </v-btn>
             </v-row>
-          </v-row>          <!-- Xeto JSON Editor -->
+          </v-row>          
+          
+          <!-- Xeto JSON Editor -->
           <textarea 
             class="jsonDisplay mx-2" 
             style="width:calc(100% - 15px); height:calc(100vh - 150px); border:1px solid #0004; overflow:auto; white-space:nowrap; position:relative; z-index:10;" 
@@ -236,116 +118,9 @@
           </textarea>
         </div>
 
-        <!-- Component Library Drawer -->
-        <div class="drawerArea" v-show="sandboxMode === 'Component'">
-          <h2 class="ma-3">Library JSON</h2>          
-          <textarea 
-            class="jsonDisplay mx-2" 
-            style="
-              width:calc(100% - 15px);
-              height:calc(100vh - 150px);
-              border:1px solid #0004; 
-              overflow:auto; 
-              white-space:nowrap; 
-              position:relative; 
-              z-index:10;
-            " 
-            v-model="libraryJsonData">
-          </textarea>
-        </div>
-
-        <!-- Scene Drawer -->
-        <div class="drawerArea" v-show="sandboxMode === 'Scene'">
-          <SceneDrawer
-            :jointOpacity="jointOpacity"
-            :proxyOpacity="proxyOpacity"
-            :vertexHelperOpacity="vertexHelperOpacity"
-            :jointWireframe="jointWireframe"
-            :ductOpacity="ductOpacity"
-            :showComponents="showComponents"
-            :endsOpacity="endsOpacity"
-            @set-joint-opacity="setJointOpacity"
-            @set-proxy-opacity="setProxyOpacity"
-            @set-vertex-helper-opacity="setVertexHelperOpacity"
-            @set-joint-wireframe="setJointWireframe"
-            @set-duct-opacity="setDuctOpacity"
-            @set-show-components="setShowComponents"
-            @set-ends-opacity="setEndsOpacity"
-          />
-        </div>
-
-        <!-- Code Drawer -->
-        <div class="drawerArea" v-show="sandboxMode === 'Code'">
-          <h2 class="ma-3">AHU Object</h2>
-          <textarea 
-            class="jsonDisplay mx-2" 
-            style="
-              width:calc(100% - 15px);
-              border:1px solid #0004; 
-              overflow:auto; 
-              white-space:nowrap; 
-              position:relative; 
-              z-index:10;
-            " 
-            :value="ahuObjectStringified">
-          </textarea>
-        </div>
-
-        <!-- Test Drawer -->
-        <div class="drawerArea" v-show="sandboxMode === 'Test'">
-          <TabTest
-            :ahu3d="ahu3d"
-            :library="library" 
-            :wiringData="wiringData"
-            @ahuItemSelected="ahuItem = $event" 
-            @loadAhuItem="loadAhuItem($event)"
-          />
-        </div>
         
       </div>
     </div>
-    
-    <!-- Secondary viewport controls -->
-    <SecondaryViewport 
-      :size="secondaryViewportSize"
-      :viewportsMode="secondaryViewportMode"
-      :isSwapDisabled="wiringViewportMode == 2"
-      @changeSize="
-        secondaryViewportSize.percentage = $event; 
-        updateSecondaryViewportSize();
-        updateViewportSizes('secondary');
-      "
-      @swapViews="swapViews"
-      @openBlueprintExportWindow="isBlueprintExportWindowOpen = true"
-    />
-
-    <!-- Wiring viewport controls -->
-    <WiringViewport 
-      :ahu3d="ahu3d"
-      :wiringData="wiringData"
-      :size="wiringViewportSize"
-      :secondaryViewportSize="secondaryViewportSize"
-      :viewportsMode="wiringViewportMode"
-      :isSwapDisabled="secondaryViewportMode == 1"
-      :wiringMode="wiringMode"
-      @setWiringMode="wiringMode = $event"
-      @changeSize="
-        wiringViewportSize.percentage = $event; 
-        updateWiringViewportSize();
-        updateViewportSizes('wiring');
-      "
-      @swapViews="swapViews($event)"
-      @show3DInWiring="render3DInWiringViewport($event)"
-      @displayModeChanged="wiringDisplayMode = $event"
-    />
-
-    <!-- Blueprint export modal window -->
-    <BlueprintExportWindow 
-      :isBlueprintExportWindowOpen="isBlueprintExportWindowOpen" 
-      :ahu3d="ahu3d" 
-      :ahuObject="ahuObject"
-      @closeWindow="isBlueprintExportWindowOpen = false"
-    />
       
   </v-app>
   </template>
@@ -387,21 +162,6 @@
           Xeto: {
             contextBtns: ["New", "Load", "Save", "Import", "Export"],
           },
-          Component: {
-            contextBtns: [],
-          },
-          Wiring: {
-            contextBtns: [],
-          },
-          Scene: {
-            contextBtns: ["Configuration", "Editor", "Agent"],
-          },
-          Code: {
-            contextBtns: ["Configuration", "Editor", "Agent"],
-          },
-          Test: {
-            contextBtns: ["Diagram", "Generate", "Inspect", "Run"],
-          }
         },
         
         // Component selection and manipulation state
@@ -485,735 +245,6 @@
         // Wiring mode and data
         wiringMode: 'Diagram',        // Current wiring view mode (Diagram or Table)
         
-        // Sample wiring data - this would typically come from the backend
-        // Represents cables connecting components to control panels
-        wiringData: {
-          "panelRows": 2,
-          "components": {
-            "all": [
-                "r:novo.graphics::Fan-0",
-                "r:novo.graphics::FanPropeller-0",
-                "r:novo.graphics::HeatingCoil-1",
-                "r:novo.graphics::Fan-1",
-                "r:novo.graphics::HeatingCoil-0",
-                "r:novo.graphics::Damper-5",
-                "r:novo.graphics::Damper-1",
-                "r:novo.graphics::AirFlowSensor-0",
-                "r:novo.graphics::FanHorizontal-0",
-                "r:novo.graphics::Fan-2",
-                "r:novo.graphics::Damper-2",
-                "r:novo.graphics::CoolingCoil-1",
-                "r:novo.graphics::CoolingCoil-0",
-                "r:novo.graphics::Damper-0",
-                "r:novo.graphics::FanHorizontal-2",
-                "r:novo.graphics::CoolingCoil-2",
-                "r:novo.graphics::Damper-3",
-                "r:novo.graphics::AirFilter-0",
-                "r:novo.graphics::FanHorizontal-1",
-                "r:novo.graphics::Damper-4",
-                "r:novo.graphics::Damper-6",
-                "r:novo.graphics::FanHorizontal-3"
-            ],
-            "connected": [
-                "r:novo.graphics::FanPropeller-0",
-                "r:novo.graphics::Fan-0",
-                "r:novo.graphics::Damper-3",
-                "r:novo.graphics::AirFilter-0",
-                "r:novo.graphics::FanHorizontal-1",
-                "r:novo.graphics::Damper-4",
-                "r:novo.graphics::CoolingCoil-0",
-                "r:novo.graphics::Damper-0",
-                "r:novo.graphics::FanHorizontal-2",
-                "r:novo.graphics::CoolingCoil-2",
-                "r:novo.graphics::Damper-2",
-                "r:novo.graphics::CoolingCoil-1",
-                "r:novo.graphics::Damper-1",
-                "r:novo.graphics::AirFlowSensor-0",
-                "r:novo.graphics::Fan-2",
-                "r:novo.graphics::HeatingCoil-1",
-                "r:novo.graphics::Fan-1",
-                "r:novo.graphics::HeatingCoil-0",
-                "r:novo.graphics::Damper-5",
-                "r:novo.graphics::Damper-6",
-                "r:novo.graphics::FanHorizontal-3"
-            ],
-            "unconnected": [
-                "r:novo.graphics::FanHorizontal-0",
-                "r:novo.graphics::FanPropeller-0"
-            ]
-          },
-          "cables": [
-            // {
-            //   "id": "SCHP2-CS",
-            //   "label": "Current Switch Cable",
-            //   "equipment": "Switch",
-            //   "idTag": "r:novo.graphics::FanHorizontal-0",
-            //   "pointName": "FanHorizontal-0 Curr. Switch",
-            //   "markers": "SCHP2-CS",
-            //   "wires": [
-            //     {
-            //       "id": "SCHP2-CS-Wire-1",
-            //       "fieldWiring": "Blue",
-            //       "panelWiringId": "I1-1A",
-            //       "color": "Blue",
-            //       "size": "18-3"
-            //     },
-            //     {
-            //       "id": "SCHP2-CS-Wire-2",
-            //       "fieldWiring": "Yellow",
-            //       "panelWiringId": "I1-1B",
-            //       "color": "Yellow",
-            //       "size": "18-3"
-            //     },
-            //     {
-            //       "id": "SCHP2-CS-Wire-3",
-            //       "fieldWiring": "Purple",
-            //       "panelWiringId": "I1-1C",
-            //       "color": "Purple",
-            //       "size": "18-3"
-            //     }
-            //   ]
-            // },
-            // {
-            //   "id": "SCHP1-CS",
-            //   "label": "Current Switch Cable",
-            //   "equipment": "Switch",
-            //   "idTag": "r:novo.graphics::FanPropeller-0",
-            //   "pointName": "FanPropeller-0 Curr. Switch",
-            //   "markers": "SCHP1-CS",
-            //   "wires": [
-            //     {
-            //       "id": "SCHP1-CS-Wire-1",
-            //       "fieldWiring": "Green",
-            //       "panelWiringId": "I1-2A",
-            //       "color": "Green",
-            //       "size": "18-2"
-            //     },
-            //     {
-            //       "id": "SCHP1-CS-Wire-2",
-            //       "fieldWiring": "Orange",
-            //       "panelWiringId": "I1-2B",
-            //       "color": "Orange",
-            //       "size": "18-2"
-            //     }
-            //   ]
-            // },
-            {
-              "id": "AHU2-TEMP",
-              "label": "Temperature Sensor",
-              "equipment": "Thermometer",
-              "idTag": "r:novo.graphics::Fan-0",
-              "pointName": "Fan-0 Supply Temp",
-              "markers": "AHU2-TEMP",
-              "wires": [
-                {
-                  "id": "AHU2-TEMP-Wire-1",
-                  "fieldWiring": "Red",
-                  "panelWiringId": "I1-3A",
-                  "color": "Red",
-                  "size": "16-4"
-                },
-                {
-                  "id": "AHU2-TEMP-Wire-2",
-                  "fieldWiring": "Grey",
-                  "panelWiringId": "I1-3B",
-                  "color": "Grey",
-                  "size": "16-4"
-                },
-                {
-                  "id": "AHU2-TEMP-Wire-3",
-                  "fieldWiring": "Brown",
-                  "panelWiringId": "I1-3C",
-                  "color": "Brown",
-                  "size": "16-4"
-                },
-                {
-                  "id": "AHU2-TEMP-Wire-4",
-                  "fieldWiring": "Blue",
-                  "panelWiringId": "I1-3D",
-                  "color": "Blue",
-                  "size": "16-4"
-                }
-              ]
-            },
-            {
-              "id": "DMR3-CTRL",
-              "label": "Damper Control Cable",
-              "equipment": "Damper",
-              "idTag": "r:novo.graphics::Damper-3",
-              "pointName": "Damper-3 Control",
-              "markers": "DMR3-CTRL",
-              "wires": [
-                {
-                  "id": "DMR3-CTRL-Wire-1",
-                  "fieldWiring": "Yellow",
-                  "panelWiringId": "I1-4A",
-                  "color": "Yellow",
-                  "size": "18-3"
-                },
-                {
-                  "id": "DMR3-CTRL-Wire-2",
-                  "fieldWiring": "Purple",
-                  "panelWiringId": "I1-4B",
-                  "color": "Purple",
-                  "size": "18-3"
-                },
-                {
-                  "id": "DMR3-CTRL-Wire-3",
-                  "fieldWiring": "Green",
-                  "panelWiringId": "I1-4C",
-                  "color": "Green",
-                  "size": "18-3"
-                }
-              ]
-            },
-            {
-              "id": "AF0-PRESS",
-              "label": "Air Filter Pressure Sensor",
-              "equipment": "Sensor",
-              "idTag": "r:novo.graphics::AirFilter-0",
-              "pointName": "AirFilter-0 Diff. Pressure",
-              "markers": "AF0-PRESS",
-              "wires": [
-                {
-                  "id": "AF0-PRESS-Wire-1",
-                  "fieldWiring": "Orange",
-                  "panelWiringId": "I1-5A",
-                  "color": "Orange",
-                  "size": "18-2"
-                },
-                {
-                  "id": "AF0-PRESS-Wire-2",
-                  "fieldWiring": "Red",
-                  "panelWiringId": "I1-5B",
-                  "color": "Red",
-                  "size": "18-2"
-                }
-              ]
-            },
-            {
-              "id": "FH1-VFD",
-              "label": "VFD Control",
-              "equipment": "Fan",
-              "idTag": "r:novo.graphics::FanHorizontal-1",
-              "pointName": "FanHorizontal-1 VFD Control",
-              "markers": "FH1-VFD",
-              "wires": [
-                {
-                  "id": "FH1-VFD-Wire-1",
-                  "fieldWiring": "Blue",
-                  "panelWiringId": "I1-6A",
-                  "color": "Blue",
-                  "size": "16-4"
-                },
-                {
-                  "id": "FH1-VFD-Wire-2",
-                  "fieldWiring": "Yellow",
-                  "panelWiringId": "I1-6B",
-                  "color": "Yellow",
-                  "size": "16-4"
-                },
-                {
-                  "id": "FH1-VFD-Wire-3",
-                  "fieldWiring": "Grey",
-                  "panelWiringId": "I1-6C",
-                  "color": "Grey",
-                  "size": "16-4"
-                },
-                {
-                  "id": "FH1-VFD-Wire-4",
-                  "fieldWiring": "Brown",
-                  "panelWiringId": "I1-6D",
-                  "color": "Brown",
-                  "size": "16-4"
-                }
-              ]
-            },
-            {
-              "id": "DMR4-CTRL",
-              "label": "Damper Control",
-              "equipment": "Damper",
-              "idTag": "r:novo.graphics::Damper-4",
-              "pointName": "Damper-4 Control",
-              "markers": "DMR4-CTRL",
-              "wires": [
-                {
-                  "id": "DMR4-CTRL-Wire-1",
-                  "fieldWiring": "Purple",
-                  "panelWiringId": "I1-7A",
-                  "color": "Purple",
-                  "size": "18-3"
-                },
-                {
-                  "id": "DMR4-CTRL-Wire-2",
-                  "fieldWiring": "Green",
-                  "panelWiringId": "I1-7B",
-                  "color": "Green",
-                  "size": "18-3"
-                },
-                {
-                  "id": "DMR4-CTRL-Wire-3",
-                  "fieldWiring": "Orange",
-                  "panelWiringId": "I1-7C",
-                  "color": "Orange",
-                  "size": "18-3"
-                }
-              ]
-            },
-            {
-              "id": "CC0-TEMP",
-              "label": "Temp",
-              "equipment": "Thermometer",
-              "idTag": "r:novo.graphics::CoolingCoil-0",
-              "pointName": "CoolingCoil-0 Temp",
-              "markers": "CC0-TEMP",
-              "wires": [
-                {
-                  "id": "CC0-TEMP-Wire-1",
-                  "fieldWiring": "Red",
-                  "panelWiringId": "I1-8A",
-                  "color": "Red",
-                  "size": "18-2"
-                },
-                {
-                  "id": "CC0-TEMP-Wire-2",
-                  "fieldWiring": "Blue",
-                  "panelWiringId": "I1-8B",
-                  "color": "Blue",
-                  "size": "18-2"
-                }
-              ]
-            },
-            {
-              "id": "DMR0-CTRL",
-              "label": "Damper Control",
-              "equipment": "Damper",
-              "idTag": "r:novo.graphics::Damper-0",
-              "pointName": "Damper-0 Control",
-              "markers": "DMR0-CTRL",
-              "wires": [
-                {
-                  "id": "DMR0-CTRL-Wire-1",
-                  "fieldWiring": "Yellow",
-                  "panelWiringId": "I1-9A",
-                  "color": "Yellow",
-                  "size": "16-4"
-                },
-                {
-                  "id": "DMR0-CTRL-Wire-2",
-                  "fieldWiring": "Purple",
-                  "panelWiringId": "I1-9B",
-                  "color": "Purple",
-                  "size": "16-4"
-                },
-                {
-                  "id": "DMR0-CTRL-Wire-3",
-                  "fieldWiring": "Grey",
-                  "panelWiringId": "I1-9C",
-                  "color": "Grey",
-                  "size": "16-4"
-                },
-                {
-                  "id": "DMR0-CTRL-Wire-4",
-                  "fieldWiring": "Brown",
-                  "panelWiringId": "I1-9D",
-                  "color": "Brown",
-                  "size": "16-4"
-                }
-              ]
-            },
-            {
-              "id": "NV-FH2-VFD",
-              "label": "VFD Control",
-              "equipment": "Fan",
-              "idTag": "r:novo.graphics::FanHorizontal-2",
-              "pointName": "FanHorizontal-2 VFD Control",
-              "markers": "FH2-VFD",
-              "wires": [
-                {
-                  "id": "FH2-VFD-Wire-1",
-                  "fieldWiring": "Green",
-                  "panelWiringId": "I1-10A",
-                  "color": "Green",
-                  "size": "18-3"
-                },
-                {
-                  "id": "FH2-VFD-Wire-2",
-                  "fieldWiring": "Orange",
-                  "panelWiringId": "I1-10B",
-                  "color": "Orange",
-                  "size": "18-3"
-                },
-                {
-                  "id": "FH2-VFD-Wire-3",
-                  "fieldWiring": "Red",
-                  "panelWiringId": "I1-10C",
-                  "color": "Red",
-                  "size": "18-3"
-                }
-              ]
-            },
-            {
-              "id": "CC2-VALVE",
-              "label": "Valve Control",
-              "equipment": "Valve",
-              "idTag": "r:novo.graphics::CoolingCoil-2",
-              "pointName": "CoolingCoil-2 Valve Control",
-              "markers": "CC2-VALVE",
-              "wires": [
-                {
-                  "id": "CC2-VALVE-Wire-1",
-                  "fieldWiring": "Blue",
-                  "panelWiringId": "I1-11A",
-                  "color": "Blue",
-                  "size": "18-2"
-                },
-                {
-                  "id": "CC2-VALVE-Wire-2",
-                  "fieldWiring": "Yellow",
-                  "panelWiringId": "I1-11B",
-                  "color": "Yellow",
-                  "size": "18-2"
-                }
-              ]
-            },
-            {
-              "id": "DMR2-CTRL",
-              "label": "Control",
-              "equipment": "Damper",
-              "idTag": "r:novo.graphics::Damper-2",
-              "pointName": "Damper-2 Control",
-              "markers": "DMR2-CTRL",
-              "wires": [
-                {
-                  "id": "DMR2-CTRL-Wire-1",
-                  "fieldWiring": "Purple",
-                  "panelWiringId": "I1-12A",
-                  "color": "Purple",
-                  "size": "16-4"
-                },
-                {
-                  "id": "DMR2-CTRL-Wire-2",
-                  "fieldWiring": "Green",
-                  "panelWiringId": "I1-12B",
-                  "color": "Green",
-                  "size": "16-4"
-                },
-                {
-                  "id": "DMR2-CTRL-Wire-3",
-                  "fieldWiring": "Orange",
-                  "panelWiringId": "I1-12C",
-                  "color": "Orange",
-                  "size": "16-4"
-                },
-                {
-                  "id": "DMR2-CTRL-Wire-4",
-                  "fieldWiring": "Red",
-                  "panelWiringId": "I1-12D",
-                  "color": "Red",
-                  "size": "16-4"
-                }
-              ]
-            },
-            {
-              "id": "CC1-VALVE",
-              "label": "Valve Control",
-              "equipment": "Valve",
-              "idTag": "r:novo.graphics::CoolingCoil-1",
-              "pointName": "CoolingCoil-1 Valve Control",
-              "markers": "CC1-VALVE",
-              "wires": [
-                {
-                  "id": "CC1-VALVE-Wire-1",
-                  "fieldWiring": "Grey",
-                  "panelWiringId": "I1-13A",
-                  "color": "Grey",
-                  "size": "18-3"
-                },
-                {
-                  "id": "CC1-VALVE-Wire-2",
-                  "fieldWiring": "Brown",
-                  "panelWiringId": "I1-13B",
-                  "color": "Brown",
-                  "size": "18-3"
-                },
-                {
-                  "id": "CC1-VALVE-Wire-3",
-                  "fieldWiring": "Blue",
-                  "panelWiringId": "I1-13C",
-                  "color": "Blue",
-                  "size": "18-3"
-                }
-              ]
-            },
-            {
-              "id": "DMR1-CTRL",
-              "label": "Control",
-              "equipment": "Damper",
-              "idTag": "r:novo.graphics::Damper-1",
-              "pointName": "Damper-1 Control",
-              "markers": "DMR1-CTRL",
-              "wires": [
-                {
-                  "id": "DMR1-CTRL-Wire-1",
-                  "fieldWiring": "Yellow",
-                  "panelWiringId": "I1-14A",
-                  "color": "Yellow",
-                  "size": "18-2"
-                },
-                {
-                  "id": "DMR1-CTRL-Wire-2",
-                  "fieldWiring": "Purple",
-                  "panelWiringId": "I1-14B",
-                  "color": "Purple",
-                  "size": "18-2"
-                }
-              ]
-            },
-            {
-              "id": "AFS0-FLOW",
-              "label": "Output",
-              "equipment": "Sensor",
-              "idTag": "r:novo.graphics::AirFlowSensor-0",
-              "pointName": "AirFlowSensor-0 Output",
-              "markers": "AFS0-FLOW",
-              "wires": [
-                {
-                  "id": "AFS0-FLOW-Wire-1",
-                  "fieldWiring": "Green",
-                  "panelWiringId": "I1-15A",
-                  "color": "Green",
-                  "size": "18-3"
-                },
-                {
-                  "id": "AFS0-FLOW-Wire-2",
-                  "fieldWiring": "Orange",
-                  "panelWiringId": "I1-15B",
-                  "color": "Orange",
-                  "size": "18-3"
-                },
-                {
-                  "id": "AFS0-FLOW-Wire-3",
-                  "fieldWiring": "Red",
-                  "panelWiringId": "I1-15C",
-                  "color": "Red",
-                  "size": "18-3"
-                }
-              ]
-            },
-            {
-              "id": "FAN2-TEMP",
-              "label": "Temperature Sensor",
-              "equipment": "Thermometer",
-              "idTag": "r:novo.graphics::Fan-2",
-              "pointName": "Fan-2 Outlet Temp",
-              "markers": "FAN2-TEMP",
-              "wires": [
-                {
-                  "id": "FAN2-TEMP-Wire-1",
-                  "fieldWiring": "Blue",
-                  "panelWiringId": "I1-16A",
-                  "color": "Blue",
-                  "size": "16-4"
-                },
-                {
-                  "id": "FAN2-TEMP-Wire-2",
-                  "fieldWiring": "Yellow",
-                  "panelWiringId": "I1-16B",
-                  "color": "Yellow",
-                  "size": "16-4"
-                },
-                {
-                  "id": "FAN2-TEMP-Wire-3",
-                  "fieldWiring": "Purple",
-                  "panelWiringId": "I1-16C",
-                  "color": "Purple",
-                  "size": "16-4"
-                },
-                {
-                  "id": "FAN2-TEMP-Wire-4",
-                  "fieldWiring": "Grey",
-                  "panelWiringId": "I1-16D",
-                  "color": "Grey",
-                  "size": "16-4"
-                }
-              ]
-            },
-            {
-              "id": "HC1-VALVE",
-              "label": "Valve Control",
-              "equipment": "Valve",
-              "idTag": "r:novo.graphics::HeatingCoil-1",
-              "pointName": "HeatingCoil-1 Valve Control",
-              "markers": "HC1-VALVE",
-              "wires": [
-                {
-                  "id": "HC1-VALVE-Wire-1",
-                  "fieldWiring": "Orange",
-                  "panelWiringId": "I1-17A",
-                  "color": "Orange",
-                  "size": "18-2"
-                },
-                {
-                  "id": "HC1-VALVE-Wire-2",
-                  "fieldWiring": "Red",
-                  "panelWiringId": "I1-17B",
-                  "color": "Red",
-                  "size": "18-2"
-                }
-              ]
-            },
-            {
-              "id": "FAN1-VFD",
-              "label": "VFD Control",
-              "equipment": "Fan",
-              "idTag": "r:novo.graphics::Fan-1",
-              "pointName": "Fan-1 VFD Control",
-              "markers": "FAN1-VFD",
-              "wires": [
-                {
-                  "id": "FAN1-VFD-Wire-1",
-                  "fieldWiring": "Green",
-                  "panelWiringId": "I1-18A",
-                  "color": "Green",
-                  "size": "18-3"
-                },
-                {
-                  "id": "FAN1-VFD-Wire-2",
-                  "fieldWiring": "Purple",
-                  "panelWiringId": "I1-18B",
-                  "color": "Purple",
-                  "size": "18-3"
-                },
-                {
-                  "id": "FAN1-VFD-Wire-3",
-                  "fieldWiring": "Blue",
-                  "panelWiringId": "I1-18C",
-                  "color": "Blue",
-                  "size": "18-3"
-                }
-              ]
-            },
-            {
-              "id": "HC0-VALVE",
-              "label": "Valve Control",
-              "equipment": "Valve",
-              "idTag": "r:novo.graphics::HeatingCoil-0",
-              "pointName": "HeatingCoil-0 Valve Control",
-              "markers": "HC0-VALVE",
-              "wires": [
-                {
-                  "id": "HC0-VALVE-Wire-1",
-                  "fieldWiring": "Yellow",
-                  "panelWiringId": "I1-19A",
-                  "color": "Yellow",
-                  "size": "18-2"
-                },
-                {
-                  "id": "HC0-VALVE-Wire-2",
-                  "fieldWiring": "Grey",
-                  "panelWiringId": "I1-19B",
-                  "color": "Grey",
-                  "size": "18-2"
-                }
-              ]
-            },
-            {
-              "id": "DMR5-CTRL",
-              "label": "Control",
-              "equipment": "Damper",
-              "idTag": "r:novo.graphics::Damper-5",
-              "pointName": "Damper-5 Control",
-              "markers": "DMR5-CTRL",
-              "wires": [
-                {
-                  "id": "DMR5-CTRL-Wire-1",
-                  "fieldWiring": "Red",
-                  "panelWiringId": "I1-20A",
-                  "color": "Red",
-                  "size": "16-4"
-                },
-                {
-                  "id": "DMR5-CTRL-Wire-2",
-                  "fieldWiring": "Blue",
-                  "panelWiringId": "I1-20B",
-                  "color": "Blue",
-                  "size": "16-4"
-                },
-                {
-                  "id": "DMR5-CTRL-Wire-3",
-                  "fieldWiring": "Yellow",
-                  "panelWiringId": "I1-20C",
-                  "color": "Yellow",
-                  "size": "16-4"
-                },
-                {
-                  "id": "DMR5-CTRL-Wire-4",
-                  "fieldWiring": "Purple",
-                  "panelWiringId": "I1-20D",
-                  "color": "Purple",
-                  "size": "16-4"
-                }
-              ]
-            },
-            {
-              "id": "DMR6-CTRL",
-              "label": "Control",
-              "equipment": "Damper",
-              "idTag": "r:novo.graphics::Damper-6",
-              "pointName": "Damper-6 Control",
-              "markers": "DMR6-CTRL",
-              "wires": [
-                {
-                  "id": "DMR6-CTRL-Wire-1",
-                  "fieldWiring": "Orange",
-                  "panelWiringId": "I1-21A",
-                  "color": "Orange",
-                  "size": "18-3"
-                },
-                {
-                  "id": "DMR6-CTRL-Wire-2",
-                  "fieldWiring": "Green",
-                  "panelWiringId": "I1-21B",
-                  "color": "Green",
-                  "size": "18-3"
-                },
-                {
-                  "id": "DMR6-CTRL-Wire-3",
-                  "fieldWiring": "Red",
-                  "panelWiringId": "I1-21C",
-                  "color": "Red",
-                  "size": "18-3"
-                }
-              ]
-            },
-            {
-              "id": "FH3-VFD",
-              "label": "VFD Control",
-              "equipment": "Fan",
-              "idTag": "r:novo.graphics::FanHorizontal-3",
-              "pointName": "FanHorizontal-3 VFD Control",
-              "markers": "FH3-VFD",
-              "wires": [
-                {
-                  "id": "FH3-VFD-Wire-1",
-                  "fieldWiring": "Purple",
-                  "panelWiringId": "I1-22A",
-                  "color": "Purple",
-                  "size": "18-2"
-                },
-                {
-                  "id": "FH3-VFD-Wire-2",
-                  "fieldWiring": "Grey",
-                  "panelWiringId": "I1-22B",
-                  "color": "Grey",
-                  "size": "18-2"
-                }
-              ]
-            }
-          ]
-        },
-        
         // Wiring display settings
         wiringDisplayMode: 'wiring',  // Display mode for wiring view
         resetWiringViewport: false,   // Flag to reset wiring viewport
@@ -1240,11 +271,7 @@
     
     // Lifecycle hook - called after the instance has been mounted
     async mounted() {
-      // Subscribe to wiring data change events
-      this.$nuxt.$on('wiringDataChanged', this.handleWiringDataChanged);
 
-      // Initialize viewport sizes
-      this.updateSecondaryViewportSize();
 
       // Development mode specific settings
       if(process.env.NODE_ENV === "development") {
@@ -1294,11 +321,7 @@
       // Handle window resize events
       window.addEventListener("resize", () => {
         this.resize3dViewport();
-        this.updateSecondaryViewportSize();
-        this.updateWiringViewportSize();
       });
-
-      this.updateWiringViewportSize();
   
       // Define component assets configuration
       let assetConfigs = {
@@ -1375,50 +398,21 @@
         this.xetoJsonData = JSON.stringify(xetoJson, null, 2);
       });
 
-      // Listen for wiring data changes
-      this.$nuxt.$on('wiringDataChanged', (data) => {
-        console.log('Received wiringDataChanged event:', data);
-        this.wiringData = data;
-      });
     },
     
     // Lifecycle hook - called before the instance is destroyed
     beforeDestroy() {
-      // Clean up event listeners
-      this.$nuxt.$off('wiringDataChanged', this.handleWiringDataChanged);
       this.$nuxt.$off("changeJsonDisplay");
 
       // Remove window resize handler
       window.addEventListener("resize", () => {
         this.resize3dViewport();
-        this.updateSecondaryViewportSize();
-        this.updateWiringViewportSize();
       });
 
-      // Clean up event listener
-      this.$nuxt.$off('wiringDataChanged');
     },
     
     // Methods section - contains all component methods
     methods: {
-      /**
-       * Handle wiring data changes from child components
-       * Updates the wiring visualization in the 3D view
-       */
-      handleWiringDataChanged(newWiringData) {
-        // Process the updated wiring data
-        console.log('handleWiringDataChanged:', newWiringData);
-        this.wiringData = newWiringData;
-        this.ahu3d.set3dWiringData(this.ahuObject, this.wiringData);
-
-        // Reset wiring viewport to refresh the view
-        this.$nextTick(() => {
-          this.resetWiringViewport = true;
-          this.$nextTick(() => {
-            this.resetWiringViewport = false;
-          });
-        });
-      },
 
       /**
        * Shifts a component's position in the AHU assembly
@@ -1602,11 +596,9 @@
           if (this.wiringViewportMode === 0) {
             this.wiringViewportMode = 2;
             this.secondaryViewportMode = 0; // Ensure secondary viewport is hidden
-            this.switchToWiringViewport();
           } 
           else if (this.wiringViewportMode === 2) {
             this.wiringViewportMode = 0;
-            this.switchToPrimaryViewport();
           }
         } 
         else {
@@ -1614,157 +606,13 @@
           if (this.secondaryViewportMode === 0) {
             this.secondaryViewportMode = 1;
             this.wiringViewportMode = 0; // Ensure wiring viewport is hidden
-            this.switchToSecondaryViewport();
           } 
           else if (this.secondaryViewportMode === 1) {
             this.secondaryViewportMode = 0;
-            this.switchToPrimaryViewport();
-          }
-        }
-      },
-
-      /**
-       * Switch 3D renderer to the wiring viewport
-       * Adjusts renderer size and camera aspect ratio
-       */
-      switchToWiringViewport() {
-        console.log("switchToWiringViewport started");
-        const wiringViewportElement = document.getElementById("wiringViewport3D");
-
-        if (!wiringViewportElement) {
-          console.error("Wiring viewport 3D container not found.");
-          return;
-        }
-
-        // Update the renderer size based on the viewport mode
-        let width, height;
-        
-        if (this.wiringViewportMode === 1) {
-          // Small view
-          width = this.wiringViewportSize.width;
-          height = this.wiringViewportSize.height;
-        } else if (this.wiringViewportMode === 2) {
-          // Full view
-          width = this.primaryViewportWidth;
-          height = this.primaryViewportHeight;
-        }
-
-        // Resize the renderer to fit the viewport
-        this.ahu3d.sceneHelper.renderer.setSize(width, height);
-
-        // Update the camera aspect ratio
-        const wiringCamera = this.ahu3d.sceneHelper.cameras.primary;
-        wiringCamera.aspect = width / height;
-        wiringCamera.updateProjectionMatrix();
-
-        // Append the renderer DOM element to the wiring viewport
-        wiringViewportElement.appendChild(this.ahu3d.sceneHelper.renderer.domElement);
-
-        // Update state
-        this.secondaryViewportMode = 0; // Ensure secondary viewport is not active
-      },
-
-      /**
-       * Switch 3D renderer to the secondary viewport
-       * Adjusts renderer size and camera aspect ratio
-       */
-      switchToSecondaryViewport() {
-        console.log("switchToSecondaryViewport started");
-        const secondaryViewportElement = document.getElementById("secondaryViewport");
-
-        if (!secondaryViewportElement) {
-          console.error("Secondary viewport not found.");
-          return;
-        }
-
-        // Update the renderer size to match the secondary viewport
-        const width = this.secondaryViewportSize.width;
-        const height = this.secondaryViewportSize.height;
-
-        this.ahu3d.sceneHelper.renderer.setSize(width, height);
-
-        // Update the camera aspect ratio
-        const secondaryCamera = this.ahu3d.sceneHelper.cameras.primary;
-        secondaryCamera.aspect = width / height;
-        secondaryCamera.updateProjectionMatrix();
-
-        // Append the renderer DOM element to the secondary viewport
-        secondaryViewportElement.appendChild(this.ahu3d.sceneHelper.renderer.domElement);
-
-        this.secondaryViewportMode = 1;
-      },
-
-      /**
-       * Toggle showing 3D content in wiring viewport
-       * Used when switching between wiring diagram and 3D views
-       */
-      render3DInWiringViewport(show) {
-        if (show) {
-          this.$nextTick(() => {
-            const wiringViewport3D = document.getElementById("wiringViewport3D");
-            
-            if (!wiringViewport3D) {
-              console.error("Wiring viewport 3D container not found");
-              return;
-            }
-            
-            // Determine dimensions based on the display mode
-            let width, height;
-            
-            if (this.wiringDisplayMode === 'split') {
-              width = (this.wiringViewportSize.width / 2) - 6; // Half width minus padding
-            } else {
-              width = this.wiringViewportSize.width - 12; // Full width minus padding
-            }
-            
-            height = this.wiringViewportSize.height - 12; // Height minus padding
-            
-            // Resize renderer to fit the container
-            this.ahu3d.sceneHelper.renderer.setSize(width, height);
-            
-            // Update camera aspect ratio
-            const camera = this.ahu3d.sceneHelper.cameras.primary;
-            camera.aspect = width / height;
-            camera.updateProjectionMatrix();
-            
-            // Move the renderer to the wiring viewport
-            wiringViewport3D.appendChild(this.ahu3d.sceneHelper.renderer.domElement);
-          });
-        } else {
-          // When not showing 3D in wiring viewport, move back to primary if needed
-          if (this.secondaryViewportMode === 0) {
-            this.switchToPrimaryViewport();
           }
         }
       },
       
-      /**
-       * Switch 3D renderer to the primary viewport
-       * Resets renderer to full size and updates camera
-       */
-      switchToPrimaryViewport() {
-        const primaryViewportElement = document.getElementById("primaryViewport");
-
-        if (!primaryViewportElement) {
-          console.error("Primary viewport not found.");
-          return;
-        }
-
-        // Set renderer to full primary viewport size
-        const renderer = this.ahu3d.sceneHelper.renderer;
-        renderer.setSize(this.primaryViewportWidth, this.primaryViewportHeight);
-        renderer.setPixelRatio(window.devicePixelRatio);
-
-        // Update the camera aspect ratio
-        const primaryCamera = this.ahu3d.sceneHelper.cameras.primary;
-        primaryCamera.aspect = this.primaryViewportWidth / this.primaryViewportHeight;
-        primaryCamera.updateProjectionMatrix();
-
-        // Attach the renderer DOM element to the primary viewport
-        primaryViewportElement.appendChild(renderer.domElement);
-
-        this.secondaryViewportMode = 0;
-      },
 
       /**
        * Detects glow status of selected components
@@ -2143,11 +991,6 @@
       autoLoad() {
         console.log("autoLoad started");
         if(this.isAutoLoad) {
-          console.log("autoLoad:", this.isAutoLoad);
-          this.wiringData = {
-            "panelRows": 1,
-            "cables": []
-          }
           this.loadAppliedXeto();
         }
       },
@@ -2205,7 +1048,7 @@
         console.log("runAhu3D #1 starting");
         
         // Run the Xeto configuration through Ahu3D
-        this.ahuObject = await this.ahu3d.runAhu3D(ahuXeto, "all");
+        this.ahuObject = await this.ahu3d.runAhu3D(ahuXeto, "full3d");
         
         // Notify other components that AHU has loaded
         setTimeout(() => {
@@ -2249,24 +1092,12 @@
           }
 
           // Set processing mode - "all" includes both 3D and flow processing
-          let flowControlMode = "all";
-
-          // Optional development mode override
-          // if (process.env.NODE_ENV === "development") {
-          //   flowControlMode = "only3d";
-          // }
+          let flowControlMode = "full3d";
 
           console.log("runAhu3D #2 starting");
 
           // Run Xeto configuration through Ahu3D processor
           const loadedMockXeto = await this.ahu3d.runAhu3D(appliedXeto, flowControlMode);
-          console.log("loadAppliedXeto loadedMockXeto:", loadedMockXeto);
-
-          console.log("wiringData debug this.ahu3d.ahuObject:", this.ahu3d.ahuObject);
-
-          this.ahu3d.setWiringDataComponents(this.wiringData);
-
-          console.log("wiringData debug this.wiringData:", this.wiringData);
 
           // Reset visualization settings
           this.resetSceneTab();
@@ -2316,76 +1147,9 @@
             this.selectedEdge = this.loadedEdges[0];
           }
 
-          // Initialize wiring system with demo data
-          this.useCableSystem();
-
-          // Initialize wiring panel with current AHU and wiring data
-          this.ahu3d.initWiringPanel(this.ahuObject, this.wiringData);
         }        
       },
       
-      /**
-       * Demo of the Cable System API
-       * Shows how to create, update, and query cables and wires
-       */
-      useCableSystem() {
-        // Create a new cable (or update if it exists) with ID 'Cable-1' 
-        // Associates it with component 'Fan-1' and panel connection 'I1-9B'
-        // Sets additional properties including label, equipment type, pointName, and markers
-        const fanCable = this.ahu3d.setCable(
-          'Cable-1',       // Unique cable identifier
-          'Fan-1',         // Component ID to associate with
-          'I1-9B',         // Panel wiring ID to associate with
-          {
-            label: 'Fan Cable',      // Human-readable cable label
-            equipment: 'Fan',        // Equipment/component type
-            pointName: 'Fan Outer',  // Component name
-            markers: 'SCHP1-CS'      // Additional cable markers
-          }
-        );
-        console.log("CableSystem fanCable:", fanCable);
-
-        // This call references the same cable ID ('Cable-1'), so it will update the existing
-        // cable rather than creating a new one. Any changes to properties would be applied here.
-        const fanCable2 = this.ahu3d.setCable(
-          'Cable-1',       // Same cable ID as before, will update existing cable
-          'Fan-1',         // Same component association
-          'I1-9B',         // Same panel connection
-          {
-            label: 'Fan Cable',      // These properties are unchanged
-            equipment: 'Fan',
-            pointName: 'Fan Outer',
-            markers: 'SCHP1-CS'
-          }
-        );
-        console.log("CableSystem fanCable2:", fanCable2);
-
-        // Add a second wire to the existing cable
-        // The first wire was automatically created with the panel connection 'I1-9B'
-        // This adds another wire with ID 'Wire-2' and its own panel connection 'I1-10A'
-        fanCable.addWire({
-          id: 'Wire-2',              // Unique wire identifier
-          label: 'Signal Wire',      // Human-readable wire label
-          fieldWiring: 'White',      // Field wiring designation
-          panelWiringId: 'I1-10A'    // Panel connection point for this wire
-        });
-        console.log("CableSystem addWire() fanCable:", fanCable);
-
-        // Retrieve all cables associated with component 'Fan-1'
-        // Returns an array of Cable instances (should include fanCable)
-        const fanCables = this.ahu3d.getCablesByComponent('Fan-1');
-        console.log("cableSystem.getCablesByComponent() fanCables:", fanCables);
-
-        // Retrieve all cables connected to panel point 'I1-9B'
-        // Returns an array of Cable instances (should include fanCable)
-        const panelCables = this.ahu3d.getCablesByPanel('I1-9B');
-        console.log("cableSystem.getCablesByPanel() fanCables:", panelCables);
-
-        // Export the entire cable system as a plain JavaScript object
-        // Useful for serialization, storage, or API responses
-        const systemData = this.ahu3d.cableSystemToObject();
-        console.log("cableSystem.toObject() systemData:", systemData);
-      },
       
       /**
        * Load and display a mock Xeto configuration
@@ -2517,62 +1281,6 @@
         URL.revokeObjectURL(url);
       },
       
-      /**
-       * Manage viewport sizing when both viewports try to be large
-       * Prevents conflicts when both viewports want too much screen space
-       */
-      updateViewportSizes(changedViewport) {
-        // Check if both viewports are at 60%
-        if (this.secondaryViewportSize.percentage === 0.6 && 
-            this.wiringViewportSize.percentage === 0.6) {
-          
-          // If secondaryViewport was just changed, adjust wiringViewport
-          if (changedViewport === 'secondary') {
-            this.wiringViewportSize.percentage = 0.3;
-            this.updateWiringViewportSize();
-          } 
-          // If wiringViewport was just changed, adjust secondaryViewport
-          else if (changedViewport === 'wiring') {
-            this.secondaryViewportSize.percentage = 0.3;
-            this.updateSecondaryViewportSize();
-          }
-          
-          console.log("Adjusted viewport sizes to prevent overlap:", 
-            `Secondary: ${this.secondaryViewportSize.percentage * 100}%`, 
-            `Wiring: ${this.wiringViewportSize.percentage * 100}%`);
-        }
-      },
-      
-      /**
-       * Update secondary viewport dimensions
-       * Recalculates based on window size and percentage
-       */
-      updateSecondaryViewportSize() {
-        console.log("updateSecondaryViewportSize started:", this.secondaryViewportSize.percentage);
-        console.log("updateSecondaryViewportSize before:", JSON.stringify(this.secondaryViewportSize));
-        this.secondaryViewportSize = {
-          width: (window.innerWidth - 400) * this.secondaryViewportSize.percentage,
-          height: (window.innerHeight - this.toolbarHeight - this.navbarHeight) * this.secondaryViewportSize.percentage,
-          percentage: this.secondaryViewportSize.percentage
-        };
-        console.log("updateSecondaryViewportSize after:", this.secondaryViewportSize);
-        // Update renderer if secondary viewport is active
-        if(this.secondaryViewportMode == 1) {
-          this.switchToSecondaryViewport();
-        }
-      },
-      
-      /**
-       * Update wiring viewport dimensions
-       * Recalculates based on window size and percentage
-       */
-      updateWiringViewportSize() {
-        this.wiringViewportSize = {
-          width: (window.innerWidth - 400) * this.wiringViewportSize.percentage,
-          height: (window.innerHeight - this.toolbarHeight - this.navbarHeight) * this.wiringViewportSize.percentage,
-          percentage: this.wiringViewportSize.percentage
-        };
-      },
       
       /**
        * Handle window resize for 3D viewport
@@ -2591,8 +1299,6 @@
         primaryCamera.aspect = this.primaryViewportWidth / this.primaryViewportHeight;
         primaryCamera.updateProjectionMatrix();
 
-        // Also update wiring viewport size
-        this.updateWiringViewportSize();
       },
     }
   }

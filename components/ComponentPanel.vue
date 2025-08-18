@@ -3,63 +3,6 @@
       <v-row no-gutters class="pb-4">
         <!-- Column 1 -->
         <v-col cols="6" class="pr-2">
-          <!-- Component Evaluation -->
-          <div class="mb-4 mt-2">
-            <v-row no-gutters align="center" class="mt-n1">
-              <span class="mt-2 mr-2">Component Evaluation:</span>
-              <div class="" style="width:250px;">
-                <v-select
-                  v-model="selectedLibraryItemLocal"
-                  :items="Object.keys(library).sort()"
-                  label="Selected Library Item"
-                  outlined
-                  dense
-                  hide-details
-                  @input="openJson"
-                ></v-select>
-              </div>
-              <v-radio-group
-                v-model="componentSizeFactorLocal"
-                mandatory
-                row
-                dense
-                class="mt-2 ml-2"
-                style="width:300px;"
-              >
-                <v-radio
-                  label="Small"
-                  :value="0.5"
-                ></v-radio>
-                <v-radio
-                  label="Medium"
-                  :value="1"
-                ></v-radio>
-                <v-radio
-                  label="Large"
-                  :value="1.5"
-                ></v-radio>
-              </v-radio-group>
-              <v-btn 
-                outlined 
-                class="mr-2 mt-2" 
-                style="border:1px solid #fff4;"
-                height="36px"
-                :disabled="selectedLibraryItemLocal == null"
-                @click="$emit('load-component')"
-              >
-                Load
-              </v-btn>
-              <v-btn 
-                outlined
-                class="mt-2"
-                style="border:1px solid #fff4;"
-                height="36px"
-                @click="$emit('reset-scene')"
-              >
-                Reset
-              </v-btn>
-            </v-row>
-          </div>
   
           <!-- Component Effects -->
           <div class="mt-4">
@@ -91,18 +34,7 @@
                   </template>
                 </v-select>
               </div>
-              <span class="mt-2 ml-5">Y-Translate</span>
-              <div style="width:200px">
-                <v-slider
-                  v-model="translateValueLocal"
-                  step="200"
-                  :max="0"
-                  :min="-2000"
-                  @input="$emit('set-multiple-translate-y', translateValueLocal)"
-                  thumb-label
-                  class="mx-2 mt-2"
-                ></v-slider>
-              </div>
+
               <span class="mt-3 ml-3">Glow State</span>
               <v-checkbox
                 :value="isGlowLocal"
@@ -112,88 +44,12 @@
                 style="width:40px"
                 class="mt-2"
               />
-              <span class="mt-2 ml-5">Transparency</span>
-              <div style="width:200px">
-                <v-slider
-                  v-model="selectedComponentOpacityLocal"
-                  step="0.1"
-                  :max="1"
-                  :min="0"
-                  @input="$emit('set-selected-component-opacity', selectedComponentOpacityLocal)"
-                  thumb-label
-                  class="mx-2 mt-2"
-                ></v-slider>
-              </div>
             </v-row>
           </div>
         </v-col>
         
         <!-- Column 2 -->
         <v-col cols="6" class="pl-2">
-          <!-- Add Component -->
-          <div class="mb-4">
-            <v-row no-gutters align="center" class="mt-n1">
-              <span class="mt-2 mr-2">Add Component:</span>
-              <div style="width:250px;">
-                <v-select
-                  v-model="selectedLibraryItemLocal"
-                  :items="Object.keys(library).sort()"
-                  label="Selected Library Item"
-                  outlined
-                  dense
-                  hide-details
-                  class="mt-2"
-                ></v-select>
-              </div>
-              <div style="width:150px;" class="ml-2">
-                <v-select
-                  v-model="selectedEdgeLocal"
-                  :items="loadedEdges"
-                  label="Select Edge"
-                  outlined
-                  hide-details
-                  dense
-                  class="mt-2"
-                ></v-select>
-              </div>
-              <div style="width:100px;" class="ml-2">
-                <v-text-field
-                  v-model="insertIndexLocal"
-                  label="Insert at"
-                  type="number"
-                  outlined
-                  dense
-                  hide-details
-                  class="mt-2"
-                ></v-text-field>
-              </div>
-              <v-btn color="green darken-4" class="ml-2 mt-4" @click="$emit('insert-component')">
-                Add
-              </v-btn>
-            </v-row>
-          </div>
-  
-          <!-- Remove Component -->
-          <div class="mt-n2">
-            <v-row no-gutters align="center">
-              <span class="mr-2">Remove Component:</span>
-              <div style="width:300px;">
-                <v-select
-                  v-model="selectedComponentLocal"
-                  :items="loadedComponents"
-                  label="Select Component"
-                  outlined
-                  hide-details
-                  @change="$emit('detect-glow-status')"
-                  dense
-                >
-                </v-select>
-              </div>
-              <v-btn color="red darken-4" class="ml-2 mt-2" @click="$emit('delete-component')">
-                Remove
-              </v-btn>
-            </v-row>
-          </div>
   
           <!-- Shift Component -->
           <div class="mt-0">
