@@ -24,7 +24,7 @@
     </v-app-bar>
     
     <!-- Main content area - flexible layout with primary viewport and right sidebar -->    
-    <v-card elevation="4"  style="position: fixed; top: 84px; left: 20px; bottom: 20px; width: calc(100% - 440px); z-index: 100;">      
+    <v-card elevation="4"  style="position: fixed; top: 84px; left: 20px; bottom: 20px; width: calc(100% - 430px); z-index: 100;">      
       <div 
         id="scene-container" 
         ref="sceneContainer"
@@ -666,23 +666,6 @@
 
     .card-description {
       line-height: 1.4;
-    }
-    
-    /* Page wrapper styles */
-    #pageWrapper {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 40px;
-      box-sizing: border-box; /* Ensure padding is included in height */
-      overflow-y: auto; /* Enable scrolling if content overflows */
-    }
-  
-    /* Title container styles */
-    #titleContainer {
-      text-align: center;
-      line-height: 1;
     }
   
     /* Button style */
