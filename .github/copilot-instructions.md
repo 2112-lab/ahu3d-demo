@@ -12,8 +12,8 @@ applyTo: '**'
 - When `LOCAL_DEV=true` is set in `.env`, the app uses the local module instead of the published npm package
 
 ### Repository Structure
-- `ahu3d-sandbox/` - Main Nuxt.js application (has own .git repository)
-- `ahu3d-sandbox/ahu3d/` - Nested module repository (has own .git repository)
+- `ahu3d-demo/` - Main Nuxt.js application (has own .git repository)
+- `ahu3d-demo/ahu3d/` - Nested module repository (has own .git repository)
 - Both repositories have independent version control and commit history
 - Changes to the module require commits to the module repository
 - Changes to the app require commits to the app repository
@@ -34,20 +34,16 @@ applyTo: '**'
 ### Core Technology Stack
 - **Frontend**: Nuxt.js 2.x (Vue 2) with Vuetify for UI components
 - **3D Rendering**: Three.js for 3D scene management and rendering (uses **Z-up coordinate system**)
-- **2D Diagrams**: Konva.js for interactive 2D canvas-based diagrams
 - **Build Tool**: Webpack 4.x
 - **Package Manager**: npm
 
 ### Main Application Structure
-The application is a single-page application (`pages/index.vue`) that provides a comprehensive AHU (Air Handling Unit) design and visualization platform with multiple modes:
+The application is a single-page application (`pages/index.vue`) that demonstrates basic AHU (Air Handling Unit) visualization and API functionality:
 
-#### Application Modes
-1. **Xeto Mode**: Configuration and management of AHU systems using Xeto JSON format
-2. **Component Mode**: Individual component library browsing and manipulation
-3. **Wiring Mode**: Electrical wiring diagram creation and management
-4. **Scene Mode**: 3D scene configuration and visualization settings
-5. **Code Mode**: Code generation and export functionality
-6. **Test Mode**: Testing and validation tools
+#### Demo Features
+1. **Xeto JSON Configuration**: Edit and apply Xeto JSON configurations to generate 3D AHU assemblies
+2. **Component Shifting**: Move components within the AHU assembly sequence
+3. **Visual Effects**: Apply glow effects to selected components
 
 #### Key Components
 - **`Ahu3D` Class**: Core 3D engine from `@2112-lab/ahu3d` module that handles:
@@ -55,7 +51,6 @@ The application is a single-page application (`pages/index.vue`) that provides a
   - Component loading and positioning
   - Duct system generation and flow control
   - Xeto configuration processing
-  - Wiring system integration
 
 ### Data Flow and Configuration
 
@@ -69,55 +64,15 @@ The application is a single-page application (`pages/index.vue`) that provides a
 - 3D models stored in `static/assets/` organized by component type
 - Each component has `.glb` (3D model), `.json` (metadata), and `.svg` (2D icon) files
 - Components include: Fans, Dampers, Coils, Sensors, Filters, etc.
-- Library loaded dynamically and managed through `ComponentPanel.vue`
-
-#### Wiring System Architecture
-- **CableSystem**: Manages electrical connections between components and control panels
-- **WiringDiagram**: Konva.js-based 2D visualization of electrical connections
-- **WiringTable**: Tabular view for editing cable and wire specifications
-- **WiringData Format**: Structured JSON containing cables, wires, panel connections, and component mappings
-
-### Key Vue Components
-
-#### Layout Components
-- **`WiringViewport.vue`**: Container for wiring-related views (diagram/table/3D)
-- **`SecondaryViewport.vue`**: Additional 3D viewport for multi-view functionality
-- **`SceneDrawer.vue`**: Scene configuration and visualization controls
-
-#### Functional Components
-- **`WiringDiagram.vue`**: Interactive 2D wiring diagram using Konva.js
-- **`WiringTable.vue`**: Editable table for cable/wire management
-- **`ComponentPanel.vue`**: Component library browser and manipulation tools
-- **`XetoPanel.vue`**: Xeto configuration management interface
-- **`TestingDiagram.vue`**: 2D grid-based duct layout visualization
-
-#### Data Management Components
-- **`WiringExporter.vue`**: Export functionality for wiring diagrams
-- **`BlueprintExportWindow.vue`**: 3D scene export and blueprint generation
-- **`XetoGenerator.vue`**: Xeto configuration generation tools
-
-### Plugin System
-Located in `plugins/` directory:
-- **`WiringDiagramUtils.js`**: Konva.js utilities for wiring diagram rendering
-- **`KonvaGrid.js`**: Grid-based 2D editing system
-- **`PathRouter.js`**: Duct path routing algorithms
-- **`DeviceLayoutManager.js`**: Component positioning and layout management
+- Library loaded dynamically in the demo application
 
 ### State Management Patterns
 - Uses Vue 2 data properties and computed values for state management
 - Event bus pattern (`$nuxt.$emit/$on`) for component communication
 - Props and events for parent-child component communication
-- Local storage for persisting user preferences and temporary data
 
 ### Development Environment Setup
 - Environment variables in `.env` file (especially `LOCAL_DEV=true`)
-- Vuetify configured with dark theme by default
+- Vuetify configured with light theme by default
 - Hot module replacement enabled for rapid development
 - Development mode exposes global `window.ahu3dInstance` for debugging
-
-### File Organization Best Practices
-- Components organized by functionality in `components/` directory
-- Plugins provide reusable utilities and managers
-- Static assets organized by component type in `static/assets/`
-- Mock data for development in `static/mock-data/`
-- Component-specific subfolders (e.g., `TabTest/`) for related components
