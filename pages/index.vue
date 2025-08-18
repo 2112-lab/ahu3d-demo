@@ -52,6 +52,7 @@
         
         <!-- Content -->
         <div style="flex: 1; overflow-y: auto; padding: 16px;">
+          
           <!-- Xeto JSON Card -->
           <v-card 
             elevation="4" 
@@ -90,76 +91,9 @@
                   class="mt-2"
                 >
                   <v-icon small class="mr-1">mdi-code-json</v-icon>
-                  Apply and Load
+                  Apply Xeto
                 </v-btn>
 
-              </v-card-text>
-            </v-expand-transition>
-          </v-card>
-
-          <!-- Component Effects Card -->
-          <v-card 
-            elevation="4" 
-            class="mb-4"
-            style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);"
-          >
-            <v-card-subtitle 
-              class="d-flex align-center cursor-pointer py-3" 
-              @click="expandedSections.componentEffects = !expandedSections.componentEffects"
-            >
-              <v-icon small class="mr-2" color="success">mdi-creation-outline</v-icon>
-              <span class="font-weight-medium">Component Effects</span>
-              <v-spacer></v-spacer>
-              <v-icon :class="{ 'rotate-180': expandedSections.componentEffects }">
-                mdi-chevron-down
-              </v-icon>
-            </v-card-subtitle>
-            <v-expand-transition>
-              <v-card-text v-show="expandedSections.componentEffects" class="pt-0">
-                <div class="card-description text-caption text--secondary mb-3">
-                  Apply visual effects like glow to selected components
-                </div>
-
-                <v-row no-gutters align="center">
-                  <v-col cols="8">
-                    <v-select
-                      v-model="selectedComponents"
-                      :items="loadedComponents"
-                      label="Select Components"
-                      multiple
-                      outlined
-                      hide-details
-                      @change="detectGlowStatus"
-                      dense
-                      class="mb-0"
-                    >
-                      <template v-slot:selection="{ item, index }">
-                        <v-chip small v-if="index === 0">
-                          <span>{{ item }}</span>
-                        </v-chip>
-                        <span
-                          v-if="index === 1"
-                          class="grey--text text-caption"
-                        >
-                          (+{{ selectedComponents.length - 1 }} others)
-                        </span>
-                      </template>
-                    </v-select>
-                  </v-col>
-                </v-row>
-
-                <v-btn 
-                  color="success"
-                  @click="changeGlowStatus"
-                  block
-                  :disabled="!selectedComponent"
-                  elevation="2"
-                  class="mt-6"
-                >
-                  <v-icon small class="mr-1">mdi-creation-outline</v-icon>
-                  Toggle Glow
-                </v-btn>
-                
               </v-card-text>
             </v-expand-transition>
           </v-card>
@@ -232,6 +166,74 @@
               </v-card-text>
             </v-expand-transition>
           </v-card>
+
+          <!-- Component Effects Card -->
+          <v-card 
+            elevation="4" 
+            class="mb-4"
+            style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);"
+          >
+            <v-card-subtitle 
+              class="d-flex align-center cursor-pointer py-3" 
+              @click="expandedSections.componentEffects = !expandedSections.componentEffects"
+            >
+              <v-icon small class="mr-2" color="success">mdi-creation-outline</v-icon>
+              <span class="font-weight-medium">Component Effects</span>
+              <v-spacer></v-spacer>
+              <v-icon :class="{ 'rotate-180': expandedSections.componentEffects }">
+                mdi-chevron-down
+              </v-icon>
+            </v-card-subtitle>
+            <v-expand-transition>
+              <v-card-text v-show="expandedSections.componentEffects" class="pt-0">
+                <div class="card-description text-caption text--secondary mb-3">
+                  Apply visual effects like glow to selected components
+                </div>
+
+                <v-row no-gutters align="center">
+                  <v-col cols="8">
+                    <v-select
+                      v-model="selectedComponents"
+                      :items="loadedComponents"
+                      label="Select Components"
+                      multiple
+                      outlined
+                      hide-details
+                      @change="detectGlowStatus"
+                      dense
+                      class="mb-0"
+                    >
+                      <template v-slot:selection="{ item, index }">
+                        <v-chip small v-if="index === 0">
+                          <span>{{ item }}</span>
+                        </v-chip>
+                        <span
+                          v-if="index === 1"
+                          class="grey--text text-caption"
+                        >
+                          (+{{ selectedComponents.length - 1 }} others)
+                        </span>
+                      </template>
+                    </v-select>
+                  </v-col>
+                </v-row>
+
+                <v-btn 
+                  color="success"
+                  @click="changeGlowStatus"
+                  block
+                  :disabled="!selectedComponent"
+                  elevation="2"
+                  class="mt-6"
+                >
+                  <v-icon small class="mr-1">mdi-creation-outline</v-icon>
+                  Toggle Glow
+                </v-btn>
+                
+              </v-card-text>
+            </v-expand-transition>
+          </v-card>
+
         </div>
       </v-card>
     </div>
