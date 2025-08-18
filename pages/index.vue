@@ -18,7 +18,7 @@
 
     <!-- Right Sidebar with Expandable Cards -->
     <div style="position: fixed; top: 20px; right: 20px; bottom: 20px; width: 380px; z-index: 100;">
-      <div style="height: 100%; overflow-y: auto; padding: 4px;">
+      <div style="height: 100%; overflow-y: auto; overflow-x: hidden; padding: 4px;">
         
         <!-- Xeto JSON Card -->
         <v-card 
@@ -55,7 +55,7 @@
               <!-- Xeto JSON Editor -->
               <textarea 
                 class="jsonDisplay" 
-                style="width: 100%; height: 400px; border: 1px solid #ccc; overflow: auto; white-space: nowrap; font-size: 11px;" 
+                style="width: 100%; height: 400px; border: 1px solid #ccc; overflow-y: auto; overflow-x: hidden; font-size: 11px;" 
                 v-model="xetoJsonData"
               >
               </textarea>
@@ -73,7 +73,7 @@
             class="d-flex align-center cursor-pointer py-3" 
             @click="expandedSections.componentEffects = !expandedSections.componentEffects"
           >
-            <v-icon small class="mr-2" color="success">mdi-sparkles</v-icon>
+            <v-icon small class="mr-2" color="success">mdi-creation-outline</v-icon>
             <span class="font-weight-medium">Component Effects</span>
             <v-spacer></v-spacer>
             <v-icon :class="{ 'rotate-180': expandedSections.componentEffects }">
@@ -96,6 +96,7 @@
                 @change="detectGlowStatus"
                 dense
                 class="mb-3"
+                style="width:200px"
               >
                 <template v-slot:selection="{ item, index }">
                   <v-chip small v-if="index === 0">
@@ -238,9 +239,6 @@
         selectedComponent: null,     // Primary selected component
         translateValue: 0,           // Y-translation value for component positioning
         componentSizeFactor: 1,      // Scaling factor for component size
-        
-        // Component transparency setting
-        selectedComponentOpacity: 1, // Opacity for selected components (0-1)
         
         // Visualization settings (only keeping what's used)
         isGlow: false,               // Whether components should glow
@@ -475,21 +473,6 @@
           return;
         }
         
-        // Apply transparency to each selected component
-        for (const selectedComponent of this.selectedComponents) {
-          // Get list of all component mesh IDs
-          const meshIDs = Object.keys(this.ahuObject["3d"].components.meshes);
-          
-          // Find full component ID from partial name
-          const fullComponentID = meshIDs.filter(child => child.includes(selectedComponent))[0];
-          
-          if (fullComponentID) {
-            // Use the Ahu3D API's setTransparency method for individual components
-            this.ahu3d.setTransparency(fullComponentID, 1 - opacity); // Note: setTransparency uses 0=opaque, 1=transparent
-          } else {
-            console.warn(`Component ${selectedComponent} not found in meshes`);
-          }
-        }
       },
       
       /**
