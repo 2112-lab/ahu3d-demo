@@ -1,6 +1,5 @@
 import path from 'path';
 const TerserPlugin = require('terser-webpack-plugin')
-import dotenv from 'dotenv';
 
 export default {
   // Disable server-side rendering: https://go.nuxtjs.dev/ssr-mode
@@ -46,9 +45,7 @@ export default {
   },
 
   // Modules: https://go.nuxtjs.dev/config-modules
-  modules: [
-    '@nuxtjs/axios'
-  ],
+  modules: [],
 
   // Build Configuration: https://go.nuxtjs.dev/config-build
   build: {
@@ -56,19 +53,7 @@ export default {
       console.log("Loaded LOCAL_DEV:", process.env.LOCAL_DEV);
       if (process.env.LOCAL_DEV === 'true') {
         config.resolve.alias['@2112-lab/ahu3d'] = path.resolve(__dirname, './ahu3d/dist/bundle.js');
-      }
-
-      if (!isDev && isClient) { // Apply only in production and for client-side
-        config.optimization.minimizer = [
-          new TerserPlugin({
-            terserOptions: {
-              mangle: true,
-              compress: true
-            }
-          })
-        ];
-      }
-      
+      }      
     }
   }
 }
