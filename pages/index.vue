@@ -330,17 +330,7 @@
       };
 
       // Initialize Ahu3D instance
-      // In development, store global reference for debugging
-      if (process.env.NODE_ENV === "development") {
-        if (window.ahu3dInstance) {
-          window.ahu3dInstance.dispose();
-        }
-        window.ahu3dInstance = new Ahu3D(ahu3dConfigs);
-        this.ahu3d = window.ahu3dInstance;
-      } 
-      else {
-        this.ahu3d = new Ahu3D(ahu3dConfigs);
-      } 
+      this.ahu3d = new Ahu3D(ahu3dConfigs);
   
       // Attach 3D scene to the DOM element
       this.ahu3d.attachScene("#primaryViewport");
